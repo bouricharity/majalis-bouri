@@ -111,7 +111,7 @@ function sheet(m) {
     <section><h3>الليلة الرسمية</h3><p class="when big">${when(m)}</p></section>
     ${stops ? `<section><h3>تنقّل المجلس</h3>${stops}</section>` : ''}
     ${tels ? `<section><h3>هواتف التواصل</h3>${tels}</section>` : ''}
-    ${m.instagram ? `<section><h3>حساب المجلس في إنستغرام</h3><a class="ig" href="https://www.instagram.com/${esc(m.instagram)}" target="_blank" rel="noopener">${ic.insta}<bdi dir="ltr">@${esc(m.instagram)}</bdi></a></section>` : ''}
+    ${m.instagram ? `<section><h3>حساب المجلس في إنستغرام</h3><a class="ig" href="https://www.instagram.com/${esc(m.instagram)}" target="_blank" rel="noopener">${ic.insta}<bdi dir="ltr">@${esc(m.instagram)}</bdi></a>${m.feed ? `<div class="feed"><iframe src="https://www.instagram.com/${esc(m.instagram)}/embed/" title="آخر منشورات المجلس في إنستغرام" loading="lazy" scrolling="no"></iframe></div>` : ''}</section>` : ''}
     ${m.note ? `<section><h3>تنويه</h3><p>${esc(m.note)}</p></section>` : ''}
     <div class="acts"><button class="act alt" type="button" data-share>${ic.share}<span>مشاركة</span></button><button class="act alt" type="button" data-edit>${ic.edit}<span>تعديل</span></button></div></div>`;
   $('sheetBody').querySelector('[data-edit]').onclick = () => openForm(m);

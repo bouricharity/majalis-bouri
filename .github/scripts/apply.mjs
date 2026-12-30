@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-const ORDER = ['id', 'title', 'name', 'house', 'road', 'block', 'place', 'open', 'nights', 'phones', 'instagram', 'map', 'more', 'note', 'photos', 'album'];
+const ORDER = ['id', 'title', 'name', 'house', 'road', 'block', 'place', 'open', 'nights', 'phones', 'instagram', 'feed', 'map', 'more', 'note', 'photos', 'album'];
 const text = n => v => typeof v === 'string' && v.length <= n && !/[\u0000-\u001f]/.test(v);
 const RULES = {
   title: v => text(80)(v) && v, name: v => text(160)(v) && v,
