@@ -1,0 +1,40 @@
+name: Apply approved request
+on:
+  issues:
+    types: [opened, reopened]
+permissions:
+  contents: write
+  issues: write
+  pages: write
+concurrency:
+  group: apply-request
+  cancel-in-progress: false
+jobs:
+  apply:
+    # يقبل الطلب من صاحب المستودع أو المتعاونين فقط
+    if: startsWith(github.event.issue.title, 'اعتماد') && contains(fromJSON('["OWNER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund sharp@0.33.5
+      - id: apply
+        run: node .github/scripts/apply.mjs
+      - run: |
+          git config user.name "majalis-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.js photos albums
+          git diff --cached --quiet || git commit -m "اعتماد الطلب رقم $ISSUE"
+          git push origin HEAD:main
+          gh api -X POST "repos/$GH_REPO/pages/builds" || true
+          gh issue close "$ISSUE" --comment "تم النشر. يظهر التعديل في الموقع خلال دقائق."
+      - if: failure()
+        run: |
+          { echo "ما انعمل التعديل، وما تغيّر شي في الموقع."; [ -f /tmp/error.txt ] && cat /tmp/error.txt; } > /tmp/msg.txt
+          gh issue comment "$ISSUE" --body-file /tmp/msg.txt

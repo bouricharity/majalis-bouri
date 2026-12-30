@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مراجعة طلب تعديل</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap review">
+  <a class="logo" href="./" style="margin:0"><img src="assets/logo.png" width="329" height="128" alt="جمعية بوري الخيرية"></a>
+  <h1 id="h">مراجعة الطلب</h1>
+  <p id="who"></p>
+  <div id="body"></div>
+</main>
+<script src="data.js"></script>
+<script src="request.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+function show() {
+  let r = null;
+  try { r = REQ.unpack(location.hash.slice(1)); } catch {}
+  const m = r && MAJALIS.find(x => x.id === r.id);
+  if (!r || r.v !== 1 || !r.set || (r.id !== 'new' && !m)) {
+    $('who').textContent = 'الرابط ناقص أو المجلس غير موجود. افتح الرابط كامل من رسالة الواتساب.';
+    $('body').innerHTML = ''; return;
+  }
+  $('h').textContent = m ? 'مراجعة تعديل' : 'مراجعة مجلس جديد';
+  $('who').textContent = m ? `${m.title} ${m.name}، منزل ${m.house} مجمع ${m.block}` : '';
+  const keys = Object.keys(REQ.labels).filter(k => k in r.set);
+  const row = k => {
+    const old = m ? REQ.show(k, m[k]) : '', now = REQ.show(k, r.set[k]);
+    return `<label class="pick"><input type="checkbox" checked value="${k}"${m ? '' : ' disabled'}><small>${REQ.labels[k]}${m ? `، كان: <del>${esc(old)}</del>` : ''}</small><b>${esc(now)}</b></label>`;
+  };
+  $('body').innerHTML = `
+    ${keys.length ? `<div class="panel" id="rows"><div>${keys.map(row).join('')}</div></div>` : ''}
+    <div class="panel">
+      <label class="pick" style="padding:0"><input type="checkbox" id="main"><b style="font-size:17px">أول صورة أرفعها تصير الصورة الرئيسية</b></label>
+      <ol class="steps"><li>اضغط الاعتماد، وتفتح لك صفحة GitHub.</li><li>${r.pics ? 'صاحب الطلب عنده صور. احفظها من الواتساب وأضفها' : 'إذا عندك صور للألبوم، أضفها'} في خانة الكتابة، وانتظر لين تكمل رفعها.</li><li>اضغط Create، ويتحدّث الموقع خلال دقائق.</li></ol>
+      <button class="act" type="button" id="ok">اعتماد ونشر</button>
+      <p>للرفض، سكّر الصفحة. ما يتغيّر شي في الدليل.</p>
+    </div>`;
+  $('ok').onclick = () => {
+    const set = {};
+    for (const c of document.querySelectorAll('#rows input:checked')) set[c.value] = r.set[c.value];
+    const out = { v: 1, id: r.id, set };
+    if ($('main').checked) out.main = 1;
+    const body = `أضف الصور تحت هذا السطر، إذا فيه صور:\n\n\n\n<!-- لا تغيّر السطر التالي -->\nطلب: \`${REQ.pack(out)}\``;
+    const title = 'اعتماد: ' + (m ? `${m.name} (${m.id})` : set.name);
+    location.href = `${REPO_URL}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  };
+}
+addEventListener('hashchange', show);
+show();
+}
+</script>
+</body>
+</html>

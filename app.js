@@ -53,12 +53,15 @@ const ic = {
   chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.2A8 8 0 1 1 8.300 18.900Z"/><path d="M9 9.500c0 3 2.500 5.500 5.500 5.500"/></svg>',
   share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4.500-5 7-8.200 7-11.200A7 7 0 0 0 5 9.800C5 12.800 7.500 16 12 21Z"/><circle cx="12" cy="9.800" r="2.400"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16v4Z"/><path d="m13.500 6.500 4 4"/></svg>',
+  insta: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.500"/><circle cx="12" cy="12" r="3.600"/><path d="M16.600 7.400h.01"/></svg>',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>' };
 
+const badges = m => m.instagram || (m.album || []).length ? `<p class="has">${m.instagram ? `<span>${ic.insta}إنستغرام</span>` : ''}${(m.album || []).length ? `<span>${m.album.length === 1 ? 'صورة' : m.album.length === 2 ? 'صورتان' : `${m.album.length} ${m.album.length <= 10 ? 'صور' : 'صورة'}`}</span>` : ''}</p>` : '';
 const card = m => `<a class="card" href="#${esc(m.id)}">
-  <img src="${esc(m.photos[0])}" alt="" loading="lazy" width="84" height="105">
+  <img src="${esc(m.photos[0] || 'assets/blank.svg')}" alt="" loading="lazy" width="84" height="105">
   <div><p class="t">${esc(m.title)}</p><h2>${esc(m.name)}</h2>
-  <p class="when">${when(m)}${m.nights.includes(tonight()) ? '<span class="now">الليلة</span>' : ''}</p></div>
+  <p class="when">${when(m)}${m.nights.includes(tonight()) ? '<span class="now">الليلة</span>' : ''}</p>${badges(m)}</div>
   ${plate(m)}</a>`;
 
 function draw() {
@@ -103,13 +106,20 @@ function sheet(m) {
     <div class="who"><p>${esc(m.title)}</p><h2 id="sheetName">${esc(m.name)}</h2></div></div>
     <div class="in">
     <section class="stop"><h3>عنوان المجلس</h3>${plate(m)}${map(m)}</section>
+    ${(m.album || []).length ? `<section><h3>ألبوم المجلس</h3><div class="album">${m.album.map((p, i) => `<button type="button" data-pic="${i}" aria-label="صورة ${i + 1} من ${m.album.length}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div></section>` : ''}
     ${m.place ? `<section><h3>مكان الدرس</h3><p class="big">${esc(m.place)}</p></section>` : ''}
     <section><h3>الليلة الرسمية</h3><p class="when big">${when(m)}</p></section>
     ${stops ? `<section><h3>تنقّل المجلس</h3>${stops}</section>` : ''}
     ${tels ? `<section><h3>هواتف التواصل</h3>${tels}</section>` : ''}
-    ${m.instagram ? `<section><h3>إنستغرام</h3><a class="big" href="https://www.instagram.com/${esc(m.instagram)}" target="_blank" rel="noopener"><bdi dir="ltr">@${esc(m.instagram)}</bdi></a></section>` : ''}
+    ${m.instagram ? `<section><h3>حساب المجلس في إنستغرام</h3><a class="ig" href="https://www.instagram.com/${esc(m.instagram)}" target="_blank" rel="noopener">${ic.insta}<bdi dir="ltr">@${esc(m.instagram)}</bdi></a></section>` : ''}
     ${m.note ? `<section><h3>تنويه</h3><p>${esc(m.note)}</p></section>` : ''}
-    <div class="acts"><button class="act alt" type="button" data-share>${ic.share}<span>مشاركة المجلس</span></button></div></div>`;
+    <div class="acts"><button class="act alt" type="button" data-share>${ic.share}<span>مشاركة</span></button><button class="act alt" type="button" data-edit>${ic.edit}<span>تعديل</span></button></div></div>`;
+  $('sheetBody').querySelector('[data-edit]').onclick = () => openForm(m);
+  for (const b of $('sheetBody').querySelectorAll('[data-pic]')) b.onclick = () => {
+    $('reel').innerHTML = m.album.map((p, i) => `<img src="${esc(p)}" alt="صورة ${i + 1} من ${m.album.length}">`).join('');
+    $('viewer').showModal();
+    $('reel').children[b.dataset.pic].scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
+  };
   $('sheetBody').querySelector('[data-share]').onclick = async e => {
     const lab = e.currentTarget.querySelector('span'), url = location.href.split('#')[0] + '#' + m.id;
     const text = `${m.title} ${m.name}\nمنزل ${m.house}، طريق ${m.road}، مجمع ${m.block}`;
@@ -134,6 +144,60 @@ dlg.addEventListener('close', () => {
   opened = false;
 });
 addEventListener('hashchange', route);
+
+$('viewer').addEventListener('click', e => { if (e.target.tagName !== 'IMG') $('viewer').close(); });
+$('reel').onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); $('reel').scrollBy({ left: d * $('reel').clientWidth, behavior: 'smooth' }); } };
+
+// نموذج التعديل: يرسل الحقول اللي تغيّرت فقط
+const FIELDS = ['title', 'name', 'house', 'road', 'block', 'place', 'open', 'instagram', 'map', 'note'];
+let editing = null;
+$('days').innerHTML = DAYS.map(d => `<label><input type="checkbox" value="${d}" id="n-${DAYS.indexOf(d)}"><span>${d}</span></label>`).join('');
+function openForm(m) {
+  editing = m;
+  $('editForm').reset();
+  $('editName').textContent = m ? 'تعديل بيانات المجلس' : 'إضافة مجلس';
+  $('editFor').textContent = m ? `${m.title} ${m.name}` : '';
+  if (m) {
+    for (const k of FIELDS) $('f-' + k).value = m[k] || '';
+    for (const c of $('days').querySelectorAll('input')) c.checked = m.nights.includes(c.value);
+  }
+  $('picsHint').hidden = true; $('editErr').hidden = true;
+  $('edit').showModal(); $('edit').scrollTop = 0;
+}
+$('addNew').onclick = () => openForm(null);
+$('f-pics').onchange = () => { $('picsHint').hidden = !$('f-pics').checked; };
+$('edit').addEventListener('click', e => { if (e.target.closest('[data-close]')) $('edit').close(); });
+$('editForm').onsubmit = e => {
+  e.preventDefault();
+  $('editErr').hidden = true;
+  const v = Object.fromEntries(FIELDS.map(k => [k, norm2($('f-' + k).value)]));
+  v.instagram = REQ.insta(v.instagram);
+  for (const k of ['house', 'road', 'block', 'map']) v[k] = v[k].replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  v.nights = [...$('days').querySelectorAll('input:checked')].map(c => c.value);
+  const bad = !v.name ? ['name', 'اكتب اسم المجلس.'] : !v.title ? ['title', 'اكتب نوع الدرس.']
+    : !/^\d{1,5}$/.test(v.house) ? ['house', 'رقم المنزل لازم يكون أرقام.'] : !v.road ? ['road', 'اكتب رقم الطريق.']
+    : !/^\d{3,4}$/.test(v.block) ? ['block', 'رقم المجمع لازم يكون 3 أو 4 أرقام.']
+    : v.open === 'only' && !v.nights.length ? ['open', 'حدد الليالي اللي يفتح فيها المجلس.']
+    : v.instagram && !/^[\w.]{1,30}$/.test(v.instagram) ? ['instagram', 'حساب إنستغرام غير صحيح. اكتب اسم الحساب بالإنجليزي.']
+    : v.map && !/^https:\/\/(maps\.app\.goo\.gl|goo\.gl|(www\.|maps\.)?google\.com)\//.test(v.map) ? ['map', 'الصق رابط من خرائط قوقل يبدأ بـ https.'] : null;
+  const fail = (id, t) => { $('editErr').textContent = t; $('editErr').hidden = false; $('f-' + id).focus(); };
+  if (bad) return fail(...bad);
+  const set = {}, same = (a, b) => JSON.stringify(a || '') === JSON.stringify(b || '');
+  for (const k of [...FIELDS, 'nights']) {
+    const old = editing ? editing[k] : undefined, now = v[k];
+    if (Array.isArray(now) ? !same([...now].sort(), [...(old || [])].sort()) : !same(now, old)) set[k] = now;
+  }
+  const msg = $('f-msg').value.trim(), pics = $('f-pics').checked;
+  if (!Object.keys(set).length && !msg && !pics) return fail('name', 'ما غيّرت شي للحين. عدّل حقل أو اكتب رسالة.');
+  const req = { v: 1, id: editing ? editing.id : 'new', set };
+  if (pics) req.pics = 1;
+  const text = [editing ? `*طلب تعديل مجلس*\n${editing.title} ${editing.name}\nمنزل ${editing.house}، طريق ${editing.road}، مجمع ${editing.block}` : '*طلب إضافة مجلس*',
+    Object.entries(set).map(([k, x]) => `${REQ.labels[k]}: ${REQ.show(k, x)}`).join('\n'),
+    msg && `رسالة: ${msg}`, pics && 'الصور: بأرسلها في هذي المحادثة',
+    (Object.keys(set).length || pics) && `للمراجعة والاعتماد:\n${SITE_URL}review.html#${REQ.pack(req)}`].filter(Boolean).join('\n\n');
+  location.href = `https://wa.me/${REQUEST_WHATSAPP}?text=${encodeURIComponent(text)}`;
+};
+function norm2(s) { return s.replace(/\s+/g, ' ').trim(); }
 draw();
 route();
 }

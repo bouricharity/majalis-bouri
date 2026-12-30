@@ -103,7 +103,7 @@ dialog::backdrop{background:rgb(22 58 74/.55)}
 .tel .act{width:48px;padding:0}
 .tel .act svg{margin:0}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
-.acts .act{flex:1 1 160px}
+.acts .act{flex:1 1 130px}
 
 @media(min-width:760px){
   .hero .wrap{padding-block:30px 52px}
@@ -118,3 +118,47 @@ dialog::backdrop{background:rgb(22 58 74/.55)}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.tools,.nights,.motif,footer{display:none}.card{break-inside:avoid;border:1px solid var(--sky-3)}}
+
+/* الألبوم وإنستغرام */
+.has{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:14px;color:var(--muted)}
+.has span{display:inline-flex;align-items:center;gap:5px}
+.has svg{width:16px;height:16px}
+.ig{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:18px}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.album button{padding:0;border:0;background:var(--sky-1);border-radius:12px;overflow:hidden;aspect-ratio:1}
+.album img{display:block;width:100%;height:100%;object-fit:cover}
+#viewer{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:var(--ink);overflow:hidden}
+#viewer .x{position:absolute;z-index:1;top:max(14px,env(safe-area-inset-top,0px));inset-inline-end:14px}
+.reel{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;outline:0}
+.reel img{flex:none;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+
+/* نموذج التعديل وصفحة المراجعة */
+#edit .top{grid-template-columns:1fr auto;align-items:start}
+#edit .who{grid-column:auto}
+#edit .in{gap:16px}
+#edit label,#edit legend{display:grid;gap:6px;font-size:15px;color:var(--muted)}
+#edit input,#edit select,#edit textarea{width:100%;min-height:48px;padding:8px 14px 6px;border:1.5px solid var(--sky-3);border-radius:12px;background:var(--white);color:var(--ink);font-size:17px;font-family:inherit}
+#edit input::placeholder,#edit textarea::placeholder{color:var(--muted);opacity:.75}
+#edit :is(input,select,textarea):focus{outline:0;border-color:var(--blue)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+fieldset{border:0;margin:0;padding:0}
+.days{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#edit .days label{display:block}
+#edit .days input,#edit .tick input{width:auto;min-height:0}
+#edit .days input{position:absolute;opacity:0}
+.days span{display:grid;place-items:center;min-height:44px;padding:4px 14px 0;border:1.5px solid var(--sky-3);border-radius:99px;font-size:16px;color:var(--ink)}
+.days input:checked+span{background:var(--blue-7);border-color:var(--blue-7);color:var(--white)}
+.days input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+#edit .tick{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--ink)}
+#edit .tick input,.pick input{width:22px;height:22px;accent-color:var(--blue-7);flex:none}
+.hint{padding:10px 14px;border-radius:12px;background:var(--mist)}
+.err{padding:10px 14px;border-radius:12px;background:var(--sky-1);font-weight:800}
+.review{max-width:640px;padding-block:28px 60px}
+.review h1{font-size:34px;margin-block:22px 6px}
+.panel{display:grid;gap:16px;margin-top:18px;padding:20px;background:var(--white);border-radius:20px}
+.pick{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding-block:12px;border-bottom:1px solid var(--sky-1)}
+.pick:last-child{border:0}
+.pick small{grid-column:2;font-size:15px;color:var(--muted)}
+.pick del{overflow-wrap:anywhere}
+.pick b{grid-column:2;font-size:19px;overflow-wrap:anywhere}
+.steps{padding-inline-start:22px;margin:0}
