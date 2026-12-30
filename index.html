@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليل مجالس بوري</title>
+<meta name="claude:search" content="دليل مجالس قرية بوري في شهر رمضان. صفحة عربية للبحث عن مجلس بالاسم أو رقم المنزل أو الطريق أو المجمع، وتصفية المجالس حسب الليلة الرسمية، وفتح بطاقة كل مجلس للعنوان ومكان الدرس. تصميم أزرق فاتح ببطاقات وصور.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="مجالس قرية بوري في شهر رمضان: العنوان والليلة الرسمية ومكان الدرس.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#D3EAF1">
+<meta property="og:title" content="دليل مجالس بوري">
+<meta property="og:description" content="مجالس القرية في شهر رمضان: العنوان والليلة الرسمية ومكان الدرس.">
+<meta property="og:image" content="https://bouricharity.github.io/majalis-bouri/assets/share.png">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <img class="motif" src="assets/mark.svg" alt="" aria-hidden="true">
+  <div class="wrap">
+    <a class="logo" href="https://bouri.khairplus.com" target="_blank" rel="noopener"><img src="assets/logo.png" width="329" height="128" alt="جمعية بوري الخيرية"></a>
+    <h1>دليل مجالس بوري</h1>
+    <p>مجالس القرية في شهر رمضان المبارك: العنوان، والليلة الرسمية، ومكان الدرس.</p>
+  </div>
+</header>
+
+<div class="tools" id="tools">
+  <div class="wrap">
+    <label class="search" for="q">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="q" type="search" placeholder="ابحث بالاسم أو المنزل أو الطريق" autocomplete="off" enterkeyhint="search" aria-label="ابحث بالاسم أو رقم المنزل أو الطريق">
+      <button id="clear" type="button" aria-label="مسح البحث" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </label>
+    <div class="blocks" id="blocks" role="group" aria-label="المجمع"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="nights" id="nights" role="group" aria-label="الليلة الرسمية"></div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty" hidden>
+    <p>ما لقينا مجلس بهذا البحث.</p>
+    <button type="button" id="reset">عرض كل المجالس</button>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="fix">عنوان تغيّر أو مجلس ناقص؟ تواصل مع الجمعية لتحديث الدليل.</p>
+    <ul>
+      <li><a href="tel:+97317641552"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h3.2l1.5 4-2 1.7a12 12 0 0 0 6.1 6.1l1.7-2 4 1.5V18a2.5 2.5 0 0 1-2.7 2.5A15.6 15.6 0 0 1 3.5 6.2 2.5 2.5 0 0 1 6 3.5Z"/></svg><bdi>17641552</bdi></a></li>
+      <li><a href="https://www.instagram.com/bouricharity" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.6 7.4h.01"/></svg><bdi>@bouricharity</bdi></a></li>
+      <li><a href="https://bouri.khairplus.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17-5-5-5-12 0-17Z"/></svg><bdi>bouri.khairplus.com</bdi></a></li>
+    </ul>
+  </div>
+</footer>
+
+<dialog id="sheet" aria-labelledby="sheetName"><div id="sheetBody"></div></dialog>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
