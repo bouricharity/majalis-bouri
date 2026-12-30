@@ -705,7 +705,7 @@ const MAJALIS = [
     block: "754",
     open: "month",
     nights: ["الأحد"],
-    instagram: "majles.ahujairi",
+    instagram: "majles_alhujairi",
     more: [{"label": "ليلة العيد: منزل الحاج عبدالرسول الحجيري", "house": "1599", "road": "5231", "block": "752"}],
     photos: ["photos/754_934.webp"]
   },
