@@ -151,7 +151,7 @@
           var d = buf.getChannelData(0), n = Math.round(buf.sampleRate * .1), k = 0, t0 = performance.now();
           var src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
           (function pump() { if (dead) return; var due = (performance.now() - t0) / 100; while (k * n < d.length && k < due) { session.pushAudio(d.slice(k * n, (k + 1) * n), buf.sampleRate).catch(function () {}); k++; } if (k * n < d.length) setTimeout(pump, 50); else next(i + 1); })();
-        }).catch(function (e) { status('تعذّر تحميل التلاوة المسجلة'); console.error(e); });
+        }).catch(function (e) { status('تعذّر تشغيل التلاوة المسجلة: ' + (e.name || '') + ' ' + (e.message || '')); console.error(e); });
       })(0);
     });
   }
