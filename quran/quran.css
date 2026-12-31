@@ -88,7 +88,7 @@ nav button,.btn{display:inline-flex;align-items:center;justify-content:center;mi
 dl{margin:0;font-size:20px}dt{color:var(--muted);font-size:16px}dd{margin:0 0 12px;font-weight:800}
 a.btn{padding-bottom:0}
 @media(max-width:1450px) and (min-width:761px){.host{max-width:16em}.status{margin:0 10px;white-space:normal;line-height:1.25}.status i{flex:none}}
-@media(max-width:1250px){.where span{display:none}}
+@media(max-width:1340px){.where span{display:none}}
 @media(max-width:1000px) and (min-width:761px){.host{max-width:12em;margin-left:10px;padding-left:10px}.where b{margin-left:4px;font-size:20px}.status{font-size:14px;margin:0 6px}.size span{min-width:5em}nav button{padding:4px 12px 0}}
 @media(max-width:760px){
   .qbar .status{display:flex}.where span{display:inline}
