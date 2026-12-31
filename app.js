@@ -105,7 +105,7 @@ function sheet(m) {
     <button class="x" type="button" data-close aria-label="إغلاق">${ic.x}</button>
     <div class="who"><p>${esc(m.title)}</p><h2 id="sheetName">${esc(m.name)}</h2></div></div>
     <div class="in">
-    <section class="stop"><h3>عنوان المجلس</h3>${plate(m)}${map(m)}</section>
+    <section class="stop"><h3>عنوان المجلس</h3>${plate(m)}${VMap.has(m.road) ? `<a class="mini" href="map.html#r${esc(m.road)}" aria-label="افتح ${esc(VMap.title(m.road))} في خريطة القرية"><canvas></canvas><span dir="ltr">© OpenStreetMap</span></a>` : ''}${map(m)}</section>
     ${(m.album || []).length ? `<section><h3>ألبوم المجلس</h3><div class="album">${m.album.map((p, i) => `<button type="button" data-pic="${i}" aria-label="صورة ${i + 1} من ${m.album.length}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div></section>` : ''}
     ${m.place ? `<section><h3>مكان الدرس</h3><p class="big">${esc(m.place)}</p></section>` : ''}
     <section><h3>الليلة الرسمية</h3><p class="when big">${when(m)}</p></section>
@@ -133,7 +133,7 @@ const dlg = $('sheet');
 let opened = false;
 function route() {
   const m = MAJALIS.find(x => x.id === decodeURIComponent(location.hash.slice(1)));
-  if (m) { sheet(m); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; }
+  if (m) { sheet(m); if (!dlg.open) dlg.showModal(); $('sheetBody').scrollTop = 0; mini(m); document.documentElement.style.overflow = 'hidden'; }
   else if (dlg.open) dlg.close();
 }
 $('list').addEventListener('click', e => { if (e.target.closest('.card')) opened = true; });
@@ -162,7 +162,7 @@ function openForm(m) {
     for (const c of $('days').querySelectorAll('input')) c.checked = m.nights.includes(c.value);
   }
   $('picsHint').hidden = true; $('editErr').hidden = true;
-  $('edit').showModal(); $('edit').scrollTop = 0;
+  $('edit').showModal(); $('editForm').scrollTop = 0;
 }
 $('addNew').onclick = () => openForm(null);
 $('f-pics').onchange = () => { $('picsHint').hidden = !$('f-pics').checked; };
@@ -197,6 +197,11 @@ $('editForm').onsubmit = e => {
     (Object.keys(set).length || pics) && `للمراجعة والاعتماد:\n${SITE_URL}review.html#${REQ.pack(req)}`].filter(Boolean).join('\n\n');
   location.href = `https://wa.me/${REQUEST_WHATSAPP}?text=${encodeURIComponent(text)}`;
 };
+function mini(m) {
+  const c = dlg.querySelector('.mini canvas'); if (!c) return;
+  const go = () => VMap.paint(c, VMap.roadView(m.road, c.clientWidth, c.clientHeight), { road: m.road, pins: m.at ? [m.at] : [] });
+  go(); VMap.ready().then(() => { if (c.isConnected) go(); });
+}
 function norm2(s) { return s.replace(/\s+/g, ' ').trim(); }
 draw();
 route();
