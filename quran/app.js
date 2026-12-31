@@ -135,6 +135,11 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && (session || role === 'tv')) wake(); });
 
   // تجربة بتلاوة مسجلة: #demo=36:1-12
+  var AUDIO = [
+    function (k) { var n = +k.slice(3); for (var i = 0; i < +k.slice(0, 3) - 1; i++) n += QURAN.counts[i]; return 'https://cdn.islamic.network/quran/audio/128/ar.husary/' + n + '.mp3'; },
+    function (k) { return 'https://mirrors.quranicaudio.com/everyayah/Husary_128kbps/' + k + '.mp3'; },
+    function (k) { return 'https://everyayah.com/data/Husary_128kbps/' + k + '.mp3'; }];
+  function grab(k, j) { return fetch(AUDIO[j](k)).then(function (r) { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).catch(function (e) { if (j + 1 < AUDIO.length) return grab(k, j + 1); throw e; }); }
   function demo(s, a, b) {
     var urls = []; for (var i = a; i <= b; i++) urls.push(('00' + s).slice(-3) + ('00' + i).slice(-3));
     listen(!!room, function (session) {
@@ -142,7 +147,7 @@
       window.quranDemoStop = function () { dead = true; ctx.close(); };
       (function next(i) {
         if (dead || i >= urls.length) return;
-        fetch((window.QURAN_AUDIO || 'https://verses.quran.com/Husary/mp3/') + urls[i] + '.mp3').then(function (r) { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(function (x) { return ctx.decodeAudioData(x); }).then(function (buf) {
+        grab(urls[i], 0).then(function (x) { return ctx.decodeAudioData(x); }).then(function (buf) {
           var d = buf.getChannelData(0), n = Math.round(buf.sampleRate * .1), k = 0, t0 = performance.now();
           var src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
           (function pump() { if (dead) return; var due = (performance.now() - t0) / 100; while (k * n < d.length && k < due) { session.pushAudio(d.slice(k * n, (k + 1) * n), buf.sampleRate).catch(function () {}); k++; } if (k * n < d.length) setTimeout(pump, 50); else next(i + 1); })();
