@@ -30,6 +30,28 @@
     if (role === 'mic') micPos(s, a, w);
   }
 
+  // ——— المجلس ———
+  var host = null;
+  function findHost(id) { return typeof MAJALIS === 'undefined' ? null : MAJALIS.filter(function (x) { return x.id === id; })[0] || null; }
+  function when(h) {
+    var n = h.nights.map(function (x) { return 'ليلة ' + x; }).join(' و');
+    return h.open === 'only' ? n + ' فقط' : h.open === 'half' ? 'النصف الأول من رمضان' : (n ? n + '، و' : '') + 'مفتوح طوال الشهر';
+  }
+  function pics(h, all) { return h.photos.slice(0, all ? 3 : 1).map(function (p) { return '<img src="../' + esc(p) + '" alt="">'; }).join(''); }
+  function address(h) { return 'منزل ' + esc(h.house) + '، طريق ' + esc(h.road) + '، مجمع ' + esc(h.block); }
+  function banner() { return host ? '<div class="maj">' + pics(host) + '<div><span>' + esc(host.title) + '</span><b>' + esc(host.name) + '</b><span>' + address(host) + '</span></div></div>' : ''; }
+  function setHost(id) {
+    var h = findHost(id); if (!h || h === host) return;
+    host = h; $('host').hidden = false; $('host').setAttribute('aria-label', 'معلومات ' + h.title + ' ' + h.name);
+    $('host').innerHTML = pics(h) + '<span><i>' + esc(h.title) + '</i><b>' + esc(h.name) + '</b></span>'; document.title = h.title + ' ' + h.name + '، متابعة التلاوة'; applyMode();
+  }
+  function hostInfo() {
+    var h = host;
+    open('<div class="maj full">' + pics(h, true) + '<div><span>' + esc(h.title) + '</span><b id="ct">' + esc(h.name) + '</b></div></div><dl><dt>العنوان</dt><dd>' + address(h) + '</dd>' + (h.place ? '<dt>مكان الدرس</dt><dd>' + esc(h.place) + '</dd>' : '') + '<dt>الليلة الرسمية</dt><dd>' + esc(when(h)) + '</dd>' + (h.note ? '<dt>تنويه</dt><dd>' + esc(h.note) + '</dd>' : '') + '</dl><div class="row"><button type="button" class="btn main" data-x data-first>رجوع للمصحف</button><a class="btn" href="../#' + esc(h.id) + '">بطاقة المجلس في الدليل</a></div>', 'host');
+    on('[data-x]', shut);
+  }
+  $('host').onclick = hostInfo;
+
   // ——— النوافذ ———
   var pop = null;
   function open(html, name) { $('card').innerHTML = html; $('veil').hidden = false; pop = name; var f = $('card').querySelector('[data-first]') || $('card').querySelector('button'); if (f) f.focus(); }
@@ -39,7 +61,7 @@
   function start() {
     var here = '<button type="button" class="pick' + (TV ? '' : ' first') + '" data-here' + (TV ? '' : ' data-first') + '><b>المايكروفون في هذا الجهاز</b><span>للجوال أو اللابتوب أو جهاز أندرويد موصول بالتلفاز</span></button>';
     var phone = '<button type="button" class="pick' + (TV ? ' first' : '') + '" data-phone' + (TV ? ' data-first' : '') + '><b>الجوال مايكروفون، وهذي الشاشة للعرض</b><span>امسح الرمز بجوال القارئ، والتلفاز يتبعه</span></button>';
-    open('<h1 id="ct">متابعة التلاوة</h1><p class="lead">القارئ يقرأ، والمصحف يفتح الصفحة ويحدد الآية للحاضرين.</p>' + (TV ? phone + (canMic ? here : '') : (canMic ? here : '') + phone) +
+    open(banner() + '<h1 id="ct">متابعة التلاوة</h1><p class="lead">القارئ يقرأ، والمصحف يفتح الصفحة ويحدد الآية للحاضرين.</p>' + (TV ? phone + (canMic ? here : '') : (canMic ? here : '') + phone) +
       '<div class="row"><button type="button" class="btn" data-code>عندي رمز التلفاز</button>' + CLOSE + '</div>', 'start');
     on('[data-here]', function () { listen(false); }); on('[data-phone]', tv); on('[data-code]', enter); on('[data-x]', shut);
   }
@@ -54,12 +76,12 @@
   function oldRoom() { try { var r = (localStorage.getItem('quranRoom') || '').split('|'); return r[0] === new Date().toDateString() ? Link.clean(r[1]) : ''; } catch (e) { return ''; } } // نفس الرمز طول اليوم، حتى لو انعاد تحميل التلفاز
   function tv() {
     role = 'tv'; room = room || oldRoom() || Link.code(); try { localStorage.setItem('quranRoom', new Date().toDateString() + '|' + room); } catch (e) {}
-    var url = location.origin + location.pathname + '#mic=' + room, q = qrcode(0, 'M'); q.addData(url); q.make();
-    open('<div class="pair"><div class="qr">' + q.createSvgTag({ scalable: true, margin: 0 }) + '</div><div><h1 id="ct">امسح الرمز بجوال القارئ</h1><ol><li>افتح كاميرا الجوال وامسح الرمز.</li><li>اضغط «ابدأ الاستماع» واسمح بالمايكروفون.</li><li>حط الجوال قريب من القارئ.</li></ol><p>أو اكتب الرمز في صفحة المتابعة:</p><span class="code">' + room.slice(0, 4) + ' ' + room.slice(4) + '</span><p class="fine" id="net">جاري تجهيز الربط…</p></div></div><div class="row"><button type="button" class="btn" data-x data-first>إغلاق</button></div>', 'pair');
+    var url = location.origin + location.pathname + '#mic=' + room + (host ? '&m=' + host.id : ''), q = qrcode(0, 'M'); q.addData(url); q.make();
+    open(banner() + '<div class="pair"><div class="qr">' + q.createSvgTag({ scalable: true, margin: 0 }) + '</div><div><h1 id="ct">امسح الرمز بجوال القارئ</h1><ol><li>افتح كاميرا الجوال وامسح الرمز.</li><li>اضغط «ابدأ الاستماع» واسمح بالمايكروفون.</li><li>حط الجوال قريب من القارئ.</li></ol><p>أو اكتب الرمز في صفحة المتابعة:</p><span class="code">' + room.slice(0, 4) + ' ' + room.slice(4) + '</span><p class="fine" id="net">جاري تجهيز الربط…</p></div></div><div class="row"><button type="button" class="btn" data-x data-first>إغلاق</button></div>', 'pair');
     on('[data-x]', shut);
     if (link) return;
     link = Link.join(room, 'tv', function (m) {
-      seenMic = Date.now();
+      seenMic = Date.now(); if (!host && typeof m.g === 'string') setHost(m.g); // الجوال يعرّف التلفاز بالمجلس
       if (pop === 'pair') shut();
       if (m.t === 'bye') { seenMic = 0; status('توقف الاستماع في الجوال'); return; }
       if (m.p) follow(m.p[0], m.p[1], m.p[2]);
@@ -77,7 +99,7 @@
     on('[data-ok]', ok); on('[data-x]', start); $('codeIn').onkeydown = function (e) { if (e.key === 'Enter') ok(); };
   }
   function micIntro() {
-    open('<h1 id="ct">الجوال مايكروفون التلفاز</h1><p class="lead">حط الجوال قريب من القارئ وخل الشاشة مفتوحة.</p>' + (canMic ? '<button type="button" class="pick first" data-go data-first><b>ابدأ الاستماع</b><span>بيطلب منك السماح بالمايكروفون</span></button>' : '<p class="err">هذا المتصفح ما يدعم المايكروفون. افتح الرابط من Chrome أو Safari.</p>') + '<p class="fine">الصوت يتحلل داخل الجوال وما ينرسل لأي مكان. اللي يوصل للتلفاز رقم الآية فقط. أول مرة ينزل ملف التعرّف، حوالي 42 ميجابايت.</p>', 'intro');
+    open(banner() + '<h1 id="ct">الجوال مايكروفون التلفاز</h1><p class="lead">حط الجوال قريب من القارئ وخل الشاشة مفتوحة.</p>' + (canMic ? '<button type="button" class="pick first" data-go data-first><b>ابدأ الاستماع</b><span>بيطلب منك السماح بالمايكروفون</span></button>' : '<p class="err">هذا المتصفح ما يدعم المايكروفون. افتح الرابط من Chrome أو Safari.</p>') + '<p class="fine">الصوت يتحلل داخل الجوال وما ينرسل لأي مكان. اللي يوصل للتلفاز رقم الآية فقط. أول مرة ينزل ملف التعرّف، حوالي 42 ميجابايت.</p>', 'intro');
     on('[data-go]', function () { listen(true); });
   }
   function fail(title, text, again) { open('<h1 id="ct">' + title + '</h1><p class="lead">' + text + '</p><div class="row"><button type="button" class="btn main" data-again data-first>حاول مرة ثانية</button><button type="button" class="btn" data-x>إغلاق</button></div>', 'fail'); on('[data-again]', again); on('[data-x]', shut); }
@@ -124,7 +146,7 @@
     clearInterval(tick); tick = setInterval(beat, 2500); beat();
   }
   function tvState() { if ($('tvState')) $('tvState').textContent = Date.now() - seenTv < 10000 ? 'متصل بالتلفاز' : 'بانتظار التلفاز، تأكد إن صفحة الرمز مفتوحة'; }
-  function beat() { if (role !== 'mic' || !link) return; var p = Mushaf.state().pos; link.send({ t: 'pos', p: p && last !== null ? [p.s, p.a, p.w || 1] : null, l: locked ? 1 : 0 }); tvState(); }
+  function beat() { if (role !== 'mic' || !link) return; var p = Mushaf.state().pos; link.send({ t: 'pos', p: p && last !== null ? [p.s, p.a, p.w || 1] : null, l: locked ? 1 : 0, g: host ? host.id : undefined }); tvState(); }
   var sent = 0, sendT = null;
   function micPos(s, a) { if ($('at')) $('at').textContent = 'سورة ' + QURAN.names[s - 1] + '، الآية ' + a; clearTimeout(sendT); var wait = Math.max(0, 220 - (Date.now() - sent)); sendT = setTimeout(function () { sent = Date.now(); beat(); }, wait); }
   function stop() {
@@ -175,7 +197,7 @@
     if (k === '-') return resize(-1);
     if (!/^Arrow/.test(k)) { if (k === 'Enter' && document.activeElement === document.body) { $('bigger').offsetParent ? $('bigger').focus() : $('micBtn').focus(); e.preventDefault(); } return; }
     e.preventDefault();
-    var nav = [$('smaller'), $('bigger'), $('goBtn'), $('micBtn')].filter(function (b) { return b.offsetParent; }), at = nav.indexOf(document.activeElement);
+    var nav = [$('smaller'), $('bigger'), $('goBtn'), $('micBtn'), $('host')].filter(function (b) { return b.offsetParent; }), at = nav.indexOf(document.activeElement);
     if (at >= 0) { if (k === 'ArrowDown') nav[at].blur(); else if (k !== 'ArrowUp') nav[(at + (k === 'ArrowLeft' ? 1 : -1) + nav.length) % nav.length].focus(); return; }
     if (k === 'ArrowLeft') $('next').onclick(); else if (k === 'ArrowRight') $('prev').onclick();
     else if (k === 'ArrowUp') { if (!Mushaf.scroll(-1)) nav[0].focus(); }
@@ -189,11 +211,13 @@
   var idleT; function idle() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function () { document.body.classList.add('idle'); }, 4000); }
   ['mousemove', 'keydown', 'touchstart', 'click'].forEach(function (n) { addEventListener(n, idle, { passive: true }); });
   addEventListener('resize', applyMode);
+  addEventListener('hashchange', function () { location.reload(); });
 
   Mushaf.init($('stage'), head);
   var p0 = 1; try { p0 = +localStorage.getItem('quranPage') || 1; } catch (e) {}
   Mushaf.go(p0); applyMode(); status('المصحف جاهز'); idle();
   var m = /mic=([A-Za-z0-9]{8})/.exec(hash), d = /demo=(\d+):(\d+)-(\d+)/.exec(hash);
+  var g = /(?:^|&)m=([^&]+)/.exec(hash); if (g) try { setHost(decodeURIComponent(g[1])); } catch (e) {}
   if (m) room = Link.clean(m[1]);
   if (d) { $('veil').hidden = false; open('<h1 id="ct">تجربة بتلاوة مسجلة</h1><p class="lead">بصوت القارئ محمود خليل الحصري.</p><button type="button" class="pick first" data-go data-first><b>شغّل التجربة</b><span>المصحف يتبع التلاوة</span></button>', 'demo'); on('[data-go]', function () { demo(+d[1], +d[2], +d[3]); }); }
   else if (m) micIntro(); else start();

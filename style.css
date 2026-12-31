@@ -219,3 +219,4 @@ fieldset{border:0;margin:0;padding:0}
   .side{overflow-y:auto;padding:24px}
 }
 main{overflow-anchor:none}
+.act.wide{display:flex;margin-bottom:10px}

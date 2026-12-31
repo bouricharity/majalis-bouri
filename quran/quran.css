@@ -76,7 +76,23 @@ nav button,.btn{display:inline-flex;align-items:center;justify-content:center;mi
 .suras button{flex:1 1 130px;min-height:50px;margin:4px;padding:6px 10px 2px;border:0;border-radius:13px;background:var(--mist)}
 .now-at{margin:22px 0 6px;font-size:40px;font-weight:800;line-height:1.3;text-align:center}
 .center{text-align:center}
+.host{display:flex;align-items:center;min-width:0;flex:0 1 auto;max-width:24em;margin-left:18px;padding:0 0 0 18px;border:0;border-left:2px solid var(--sky3);background:none;text-align:right}
+.host img{flex:none;width:44px;height:52px;margin-left:12px;border-radius:12px;object-fit:cover;object-position:top}
+.host span{min-width:0}.host i,.host b{display:block;overflow:hidden;font-style:normal;line-height:1.35;white-space:nowrap;text-overflow:ellipsis}
+.host i{font-size:.88em;color:var(--muted)}.host b{font-weight:800}
+.where{flex:none}.status{min-width:0;overflow:hidden}nav{flex:none}
+.maj{display:flex;align-items:center;margin-bottom:20px;padding:14px;border-radius:20px;background:var(--mist)}
+.maj img{flex:none;width:84px;height:105px;margin-left:16px;border-radius:14px;object-fit:cover;object-position:top}
+.maj b,.maj span{display:block}.maj b{font-size:26px;font-weight:800;line-height:1.35}.maj span{color:var(--muted)}
+.maj.full img{width:136px;height:170px}
+dl{margin:0;font-size:20px}dt{color:var(--muted);font-size:16px}dd{margin:0 0 12px;font-weight:800}
+a.btn{padding-bottom:0}
+@media(max-width:1450px) and (min-width:761px){.host{max-width:16em}.status{margin:0 10px;white-space:normal;line-height:1.25}.status i{flex:none}}
+@media(max-width:1250px){.where span{display:none}}
+@media(max-width:1000px) and (min-width:761px){.host{max-width:12em;margin-left:10px;padding-left:10px}.where b{margin-left:4px;font-size:20px}.status{font-size:14px;margin:0 6px}.size span{min-width:5em}nav button{padding:4px 12px 0}}
 @media(max-width:760px){
+  .qbar .status{display:flex}.where span{display:inline}
+  .host{order:-1;width:100%;max-width:none;margin:0 0 6px;padding:0 0 6px;border:0;border-bottom:2px solid var(--sky3)}.maj b{font-size:21px}.maj.full img{width:104px;height:130px}
   .qbar{flex-wrap:wrap;padding:6px 10px}.where b{font-size:20px;margin-left:8px}.where span{font-size:14px}
   .status{order:3;width:100%;margin:2px 0;font-size:15px}.status i{width:10px;height:10px}
   nav button{min-height:44px;padding:4px 12px 0;margin-right:5px;font-size:15px}
@@ -84,4 +100,7 @@ nav button,.btn{display:inline-flex;align-items:center;justify-content:center;mi
   .pair{display:block}.qr{margin:0 auto 16px;width:230px;height:230px}
 }
 @media(min-width:1500px) and (min-height:850px){.card{max-width:1080px;padding:44px}.card h1{font-size:46px}.card li,.card .lead{font-size:25px}.pick b{font-size:29px}.pick span{font-size:21px}.qr{width:360px;height:360px}.code{font-size:46px}.qbar{min-height:68px;padding:6px 32px}.where b{font-size:30px}.where span,.status,nav button{font-size:21px}.fine{font-size:19px}}
+@media(max-height:760px) and (min-width:761px){.card{padding:20px 26px}.maj{margin-bottom:12px;padding:10px}.maj img{width:64px;height:80px}.maj b{font-size:22px}.card h1{font-size:28px}.pair .qr{width:230px;height:230px}.card li{margin-bottom:3px}.card ol{margin-bottom:6px}.code{margin-bottom:4px}.row{margin-top:10px}}
+@media(max-height:600px) and (min-width:761px){.maj.full img{width:80px;height:100px}dl{font-size:17px}dt{font-size:14px}dd{margin-bottom:5px}.maj{margin-bottom:8px}.veil{padding:8px}.card{padding:12px 20px}.pick{padding:9px 18px;margin-bottom:8px}.card .lead{margin:0 0 8px;font-size:16px}.maj img{width:48px;height:60px}.pair .qr{width:200px;height:200px}.card li{font-size:16px}.code{font-size:26px}}
+@media(min-width:1500px) and (min-height:850px){.maj img{width:120px;height:150px}.maj.full img{width:216px;height:270px}.maj b{font-size:40px}.maj span{font-size:23px}dl{font-size:29px}dt{font-size:21px}.host{font-size:20px}.host img{width:52px;height:60px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

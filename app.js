@@ -56,6 +56,7 @@ const ic = {
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4.500-5 7-8.200 7-11.200A7 7 0 0 0 5 9.800C5 12.800 7.500 16 12 21Z"/><circle cx="12" cy="9.800" r="2.400"/></svg>',
   edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16v4Z"/><path d="m13.500 6.500 4 4"/></svg>',
   insta: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.500"/><circle cx="12" cy="12" r="3.600"/><path d="M16.600 7.400h.01"/></svg>',
+  quran: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.500v13c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2v-13C17 4.500 14 5 12 6.500Zm0 0v13"/></svg>',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>' };
 
 const badges = m => m.instagram || (m.album || []).length ? `<p class="has">${m.instagram ? `<span>${ic.insta}إنستغرام</span>` : ''}${(m.album || []).length ? `<span>${m.album.length === 1 ? 'صورة' : m.album.length === 2 ? 'صورتان' : `${m.album.length} ${m.album.length <= 10 ? 'صور' : 'صورة'}`}</span>` : ''}</p>` : '';
@@ -165,6 +166,7 @@ function sheet(m) {
     ${tels ? `<section><h3>هواتف التواصل</h3>${tels}</section>` : ''}
     ${m.instagram ? `<section><h3>حساب المجلس في إنستغرام</h3><a class="ig" href="https://www.instagram.com/${esc(m.instagram)}" target="_blank" rel="noopener">${ic.insta}<bdi dir="ltr">@${esc(m.instagram)}</bdi></a>${m.feed ? `<div class="feed"><iframe src="https://www.instagram.com/${esc(m.instagram)}/embed/" title="آخر منشورات المجلس في إنستغرام" loading="lazy" scrolling="no"></iframe></div>` : ''}</section>` : ''}
     ${m.note ? `<section><h3>تنويه</h3><p>${esc(m.note)}</p></section>` : ''}
+    <a class="act wide" href="quran/#m=${esc(m.id)}">${ic.quran}<span>متابعة التلاوة في هذا المجلس</span></a>
     <div class="acts"><button class="act alt" type="button" data-share>${ic.share}<span>مشاركة</span></button><button class="act alt" type="button" data-edit>${ic.edit}<span>تعديل</span></button></div></div>`;
   $('sheetBody').querySelector('[data-edit]').onclick = () => openForm(m);
   for (const b of $('sheetBody').querySelectorAll('[data-pic]')) b.onclick = () => {
