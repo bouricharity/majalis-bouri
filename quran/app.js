@@ -59,7 +59,7 @@
       if (m.t === 'bye') { seenMic = 0; status('توقف الاستماع في الجوال'); return; }
       if (m.p) follow(m.p[0], m.p[1], m.p[2]);
       status(m.l ? 'يتابع القارئ' : 'يستمع، بانتظار التلاوة', true);
-    }, function (up) { if ($('net')) $('net').textContent = up ? 'جاهز للربط.' : 'لا يوجد اتصال بالإنترنت، جاري المحاولة…'; if (up) { if (dropped) status('رجع الاتصال'); wasUp = true; dropped = false; } else if (wasUp && !dropped) { dropped = true; status('انقطع الاتصال، جاري المحاولة'); } });
+    }, function (up) { if ($('net')) $('net').textContent = up ? 'جاهز للربط.' : 'جاري الاتصال بخادم الربط…'; if (up) { if (dropped) status('رجع الاتصال'); wasUp = true; dropped = false; } else if (wasUp && !dropped) { dropped = true; status('انقطع الاتصال، جاري المحاولة'); } });
     tick = setInterval(function () { link.send({ t: 'tv' }); if (seenMic && Date.now() - seenMic > 12000) { seenMic = 0; status('انقطع الجوال، افتح صفحته من جديد'); } }, 3000);
     $('micBtn').textContent = 'رمز الربط'; wake();
   }

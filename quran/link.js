@@ -1,7 +1,7 @@
 /* ربط الجوال بالتلفاز: ينقل رقم الآية فقط عبر وسيط MQTT عام، والصوت ما يطلع من الجوال.
    يتصل بأكثر من وسيط في نفس الوقت، فإذا تعطل واحد يكمل الثاني */
 var Link = (function () {
-  var BROKERS = window.QURAN_BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
+  var BROKERS = window.QURAN_BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
   var enc = new TextEncoder(), dec = new TextDecoder();
   function str(s) { var b = enc.encode(s); return [b.length >> 8, b.length & 255].concat(Array.from(b)); }
   function packet(type, body) {
@@ -43,6 +43,31 @@ var Link = (function () {
     return { up: function () { return up; }, send: function (t, m) { if (up && ws.readyState === 1) ws.send(packet(0x30, str(t).concat(Array.from(enc.encode(JSON.stringify(m)))))); },
       close: function () { dead = true; clearInterval(ping); try { ws.close(); } catch (e) {} } };
   }
+  // طريق ثاني على المنفذ 443: اتصال مباشر بين الجهازين، ينفع إذا الشبكة تمنع منافذ MQTT
+  function direct(room, role, onMsg, onState) {
+    var P = window.Peer, opt = window.QURAN_PEER, tvId = 'majalis-bouri-q-' + room, peer = null, conns = [], dead = false, open = false, t;
+    if (!P || !window.RTCPeerConnection) return null;
+    function live() { return conns.some(function (c) { return c.open; }); }
+    function add(c) {
+      conns.push(c);
+      c.on('open', onState); c.on('data', function (d) { if (typeof d === 'string' && d.length < 300) try { onMsg(JSON.parse(d)); } catch (e) {} });
+      c.on('close', drop); c.on('error', drop);
+      function drop() { conns = conns.filter(function (x) { return x !== c; }); onState(); }
+    }
+    function dial() { if (role === 'mic' && open && !live()) { conns.forEach(function (c) { try { c.close(); } catch (e) {} }); conns = []; var c = peer.connect(tvId, { serialization: 'raw' }); if (c) add(c); } }
+    function start() {
+      if (dead) return;
+      open = false; try { peer = role === 'tv' ? new P(tvId, opt) : new P(opt); } catch (e) { return; }
+      var me = peer;
+      peer.on('open', function () { open = true; onState(); dial(); });
+      peer.on('connection', function (c) { if (role === 'tv' && conns.length < 4) add(c); });
+      peer.on('disconnected', function () { if (me !== peer) return; open = false; onState(); if (!dead && !me.destroyed) setTimeout(function () { try { if (me === peer && !me.destroyed) me.reconnect(); } catch (e) {} }, 3000); });
+      peer.on('error', function (e) { if (me !== peer || e.type === 'peer-unavailable') return; if (me.destroyed || e.type === 'unavailable-id') { open = false; onState(); try { me.destroy(); } catch (x) {} setTimeout(start, 5000); } });
+    }
+    start(); t = setInterval(dial, 7000);
+    return { up: function () { return role === 'tv' ? open || live() : live(); }, send: function (x, m) { var s = JSON.stringify(m); conns.forEach(function (c) { if (c.open) try { c.send(s); } catch (e) {} }); },
+      close: function () { dead = true; clearInterval(t); try { peer.destroy(); } catch (e) {} } };
+  }
   var ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   function code() { var a = new Uint8Array(8), s = ''; crypto.getRandomValues(a); for (var i = 0; i < 8; i++) s += ABC[a[i] % ABC.length]; return s; }
   function clean(s) { s = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^[A-Z0-9]{8}$/.test(s) ? s : ''; }
@@ -57,6 +82,7 @@ var Link = (function () {
     }
     function state() { if (list) onState(list.some(function (c) { return c.up(); })); }
     list = BROKERS.map(function (u) { return client(u, inn, got, state); });
+    var d = direct(room, role, got, state); if (d) list.push(d);
     return { send: function (m) { m.i = me; m.n = ++seq; list.forEach(function (c) { c.send(out, m); }); }, close: function () { list.forEach(function (c) { c.close(); }); } };
   }
   return { join: join, code: code, clean: clean };

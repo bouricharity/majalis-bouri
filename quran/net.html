@@ -3,8 +3,7 @@
 <style>html,body{overflow:auto;height:auto}main{padding:24px;max-width:900px}li{margin:10px 0}code{direction:ltr;unicode-bidi:embed}</style></head>
 <body><main><h1>فحص اتصال المتابعة</h1><p>يكفي أن يشتغل خادم واحد.</p><ol id="o"></ol></main>
 <script>
-[['wss://broker.emqx.io:8084/mqtt','mqtt'],['wss://broker.hivemq.com:8884/mqtt','mqtt'],['wss://mqtt.eclipseprojects.io:443/mqtt','mqtt'],['wss://mqtt.eclipseprojects.io/mqtt','mqtt'],['wss://test.mosquitto.org:8081/mqtt','mqtt'],['wss://0.peerjs.com/peerjs?key=peerjs&id=mb'+Math.random().toString(36).slice(2)+'&token=x&version=1.5.4',''],['wss://ws.postman-echo.com/raw',''],['wss://echo.websocket.org','']].forEach(function(x){
+[['wss://broker.emqx.io:8084/mqtt','mqtt'],['wss://broker.hivemq.com:8884/mqtt','mqtt'],['wss://test.mosquitto.org:8081/mqtt','mqtt'],['wss://0.peerjs.com/peerjs?key=peerjs&id=mb'+Math.random().toString(36).slice(2)+'&token=x&version=1.5.4','']].forEach(function(x){
   var li=document.createElement('li'),t=Date.now(),done=0;o.appendChild(li);function s(m){li.innerHTML='<code>'+x[0].split('?')[0]+'</code> : '+m+' ('+(Date.now()-t)+'ms)'}s('جاري');
   try{var w=x[1]?new WebSocket(x[0],x[1]):new WebSocket(x[0]);w.onopen=function(){done=1;s('يعمل');setTimeout(function(){w.close()},500)};w.onclose=function(e){if(!done)s('لا يعمل، '+e.code)}}catch(e){s(e.name)}});
-[['ntfy','https://ntfy.sh/v1/health'],['peerjs','https://0.peerjs.com/peerjs/id']].forEach(function(x){var li=document.createElement('li');o.appendChild(li);fetch(x[1]).then(function(r){li.textContent=x[0]+' http '+r.status}).catch(function(e){li.textContent=x[0]+' http لا يعمل'})});
 </script></body></html>

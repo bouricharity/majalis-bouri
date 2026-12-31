@@ -39,3 +39,7 @@ The 1.0 listener models (`spliced-clean`, `spliced-clean-lite`) and their refere
 ## Web demo and lab pages (not part of `@tilawa/core`)
 
 - **[Digital Khatt V2 Font](https://qul.tarteel.ai/resources/font/digital-khatt-v2-font)**, from Tarteel's Quranic Universal Library (QUL). Copyright (c) 2020-2024 Amine Anane, (c) 2024 Tarteel Inc. Licensed under the **SIL Open Font License 1.1**. The copies in `web/frontend/fonts/` and `modal/lab_web/fonts/` are modified by `tools/quran_font.py`, with the licence beside them.
+
+## Other bundled code
+- `peer.js`: PeerJS (MIT), https://peerjs.com
+- `qrcode.js`: qrcode-generator (MIT), Kazuhiko Arase
