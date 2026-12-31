@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>متابعة التلاوة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="القارئ يقرأ، والمصحف يفتح الصفحة ويحدد الآية تلقائياً على شاشة التلفاز.">
+<meta name="theme-color" content="#D3EAF1">
+<meta property="og:title" content="متابعة التلاوة">
+<meta property="og:description" content="القارئ يقرأ، والمصحف يتبعه على الشاشة آية بآية.">
+<meta property="og:image" content="https://bouricharity.github.io/majalis-bouri/assets/share.png">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="quran.css">
+</head>
+<body>
+<header class="qbar" id="qbar">
+  <div class="where"><b id="sura"></b><span id="meta"></span></div>
+  <p class="status" id="status" aria-live="polite"><i></i><span id="statusText"></span></p>
+  <nav>
+    <button type="button" id="bigBtn">خط كبير</button>
+    <button type="button" id="goBtn">السور</button>
+    <button type="button" id="micBtn" class="main">ابدأ المتابعة</button>
+  </nav>
+</header>
+<main class="stage page" id="stage" aria-label="صفحة المصحف"></main>
+<button type="button" class="flip next" id="next" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<button type="button" class="flip prev" id="prev" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+
+<div class="veil" id="veil"><section class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="ct"></section></div>
+<noscript><p style="padding:2em">الصفحة تحتاج جافاسكربت.</p></noscript>
+<script src="data.js"></script>
+<script src="qrcode.js"></script>
+<script src="view.js"></script>
+<script src="link.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

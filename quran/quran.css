@@ -1,0 +1,82 @@
+@font-face{font-family:Tajawal;font-weight:500;font-display:swap;src:url(../fonts/tajawal-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+200C-200E,U+FE70-FEFC}
+@font-face{font-family:Tajawal;font-weight:800;font-display:swap;src:url(../fonts/tajawal-arabic-800-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+200C-200E,U+FE70-FEFC}
+@font-face{font-family:Tajawal;font-weight:500;font-display:swap;src:url(../fonts/tajawal-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Tajawal;font-weight:800;font-display:swap;src:url(../fonts/tajawal-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:light;--blue:#0289BA;--blue7:#006E96;--ink:#163A4A;--muted:#4E6B78;--sky3:#A8D8E8;--sky1:#D3EAF1;--mist:#EEF6F8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:flex;flex-direction:column;background:var(--mist);color:var(--ink);font:500 17px/1.5 Tajawal,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus{outline:4px solid var(--blue);outline-offset:2px}
+:focus:not(:focus-visible){outline:none}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.qbar{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:6px 18px;background:var(--sky1)}
+.where{display:flex;align-items:baseline;min-width:0}
+.where b{font-size:24px;font-weight:800;white-space:nowrap;margin-left:14px}
+.where span{color:var(--muted);white-space:nowrap}
+.status{display:flex;align-items:center;margin:0 14px;color:var(--ink);white-space:nowrap}
+.status i{width:12px;height:12px;margin-left:10px;border-radius:50%;background:var(--sky3)}
+.status.live i{background:var(--blue);animation:beat 1.4s infinite}
+@keyframes beat{50%{opacity:.35}}
+nav{display:flex}
+nav button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-right:8px;padding:5px 18px 0;border:0;border-radius:99px;background:#fff;text-decoration:none;color:var(--ink);white-space:nowrap}
+.main{background:var(--blue7)!important;color:#fff!important;font-weight:800}
+.stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;direction:rtl}
+.stage.big{align-items:flex-start}
+.mp{flex:none;position:relative;width:17.85em;padding:.6em .75em;background:#fff;visibility:hidden}
+.mp.ok{visibility:visible}
+.spread .mp:first-child{border-left:1px solid var(--sky1);border-radius:0 .5em .5em 0}
+.spread .mp:last-child{border-radius:.5em 0 0 .5em}
+.page .mp{border-radius:.4em}
+.big .mp{transition:transform .7s ease;padding:.3em .75em}
+.ln{position:relative;display:flex;align-items:center;justify-content:space-between;height:1.66em;height:calc(var(--lh)*1em);line-height:1;white-space:nowrap}
+.ln.mid,.open .ln,.head,.bism{justify-content:center}
+.open{display:flex;flex-direction:column;justify-content:center;height:26.1em}
+.text span{flex:none;transition:color .25s}
+.text span.now{color:var(--blue)}
+.head{margin:0;border:.06em solid var(--sky3);border-radius:.45em;background:var(--mist);height:calc(var(--lh)*1em - .2em);margin-bottom:.2em}
+.head span{font-size:.92em;line-height:1.1}
+.bism span{font-size:.92em}
+.hl i{position:absolute;background:var(--sky1);border-radius:.35em}
+.stage[data-err]:after{content:"تعذّر تحميل خط المصحف، جاري المحاولة…";position:absolute;font-size:20px}
+.flip{position:fixed;top:50%;width:52px;height:76px;margin-top:-20px;border:0;border-radius:16px;background:rgba(255,255,255,.9);color:var(--blue7);display:flex;align-items:center;justify-content:center;transition:opacity .3s}
+.next{left:8px}.prev{right:8px}
+.idle .flip{opacity:0}
+.idle{cursor:none}
+.veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;display:flex;overflow-y:auto;padding:16px;background:rgba(22,58,74,.55)}
+.card{width:100%;max-width:820px;margin:auto;padding:30px;border-radius:28px;background:#fff}
+.card h1{font-size:34px;font-weight:800;line-height:1.25}
+.card h2{font-size:21px;font-weight:800}
+.card .lead{margin:6px 0 20px;font-size:19px;color:var(--muted)}
+.pick{display:block;width:100%;margin-bottom:12px;padding:18px 22px;border:0;border-radius:18px;background:var(--mist);text-align:right}
+.pick b{display:block;font-size:22px;font-weight:800}
+.pick span{color:var(--muted)}
+.pick.first{background:var(--blue7);color:#fff}.pick.first span{color:#fff}
+.row{display:flex;flex-wrap:wrap;align-items:center;margin-top:18px}
+.row .btn{background:var(--sky1);margin:0 0 8px 10px}
+.pair{display:flex;align-items:center}
+.qr{flex:none;width:280px;height:280px;margin-left:28px;padding:14px;border:3px solid var(--sky1);border-radius:22px}
+.qr svg{display:block;width:100%;height:100%;fill:#163A4A;stroke:none}
+.code{display:inline-block;margin:4px 0 14px;font-size:34px;font-weight:800;letter-spacing:4px;direction:ltr;color:var(--blue7)}
+.card ol{margin:0 0 14px;padding-right:22px}.card li{margin-bottom:8px;font-size:19px}
+.fine{font-size:15px;color:var(--muted)}
+.bar{height:14px;margin:18px 0 8px;border-radius:9px;background:var(--sky1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.err{margin:14px 0;padding:14px 18px;border-radius:14px;background:var(--sky1);font-weight:800}
+.field{width:100%;min-height:58px;margin:12px 0;padding:6px 18px 2px;border:2px solid var(--sky3);border-radius:16px;font-size:24px;text-align:center;direction:ltr;text-transform:uppercase}
+.suras{display:flex;flex-wrap:wrap;max-height:56vh;overflow-y:auto;margin:14px -4px 0}
+.suras button{flex:1 1 130px;min-height:50px;margin:4px;padding:6px 10px 2px;border:0;border-radius:13px;background:var(--mist)}
+.now-at{margin:22px 0 6px;font-size:40px;font-weight:800;line-height:1.3;text-align:center}
+.center{text-align:center}
+@media(max-width:760px){
+  .qbar{flex-wrap:wrap;padding:6px 10px}.where b{font-size:20px;margin-left:8px}.where span{font-size:14px}
+  .status{order:3;width:100%;margin:2px 0;font-size:15px}.status i{width:10px;height:10px}
+  nav button{min-height:44px;padding:4px 12px 0;margin-right:5px;font-size:15px}
+  .flip{display:none}.card{padding:22px;border-radius:22px}.card h1{font-size:28px}
+  .pair{display:block}.qr{margin:0 auto 16px;width:230px;height:230px}
+}
+@media(min-width:1500px) and (min-height:850px){.card{max-width:1080px;padding:44px}.card h1{font-size:46px}.card li,.card .lead{font-size:25px}.pick b{font-size:29px}.pick span{font-size:21px}.qr{width:360px;height:360px}.code{font-size:46px}.qbar{min-height:68px;padding:6px 32px}.where b{font-size:30px}.where span,.status,nav button{font-size:21px}.fine{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
