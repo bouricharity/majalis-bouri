@@ -261,3 +261,6 @@ fillRoads();
 draw();
 route();
 }
+
+// داخل موقع الجمعية الرسمي (iframe): المتصفح يمنع المايكروفون هناك، فالتلاوة تفتح في صفحة مستقلة
+if (self !== top) addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="quran/"]'); if (a) { a.target = '_blank'; a.rel = 'noopener'; } }, true);
