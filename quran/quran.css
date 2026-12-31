@@ -22,24 +22,29 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .status.live i{background:var(--blue);animation:beat 1.4s infinite}
 @keyframes beat{50%{opacity:.35}}
 nav{display:flex}
+.size{display:flex;align-items:center;border-radius:99px;background:#fff}
+.size span{min-width:6.2em;text-align:center;white-space:nowrap}
+nav .size button{width:46px;margin:0;padding:0;font-size:28px;font-weight:800;line-height:1;color:var(--blue7)}
+nav .size button[aria-disabled=true]{color:var(--sky3)}
 nav button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-right:8px;padding:5px 18px 0;border:0;border-radius:99px;background:#fff;text-decoration:none;color:var(--ink);white-space:nowrap}
 .main{background:var(--blue7)!important;color:#fff!important;font-weight:800}
 .stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;direction:rtl}
-.stage.big{align-items:flex-start}
+.stage.zoom{align-items:flex-start}
 .mp{flex:none;position:relative;width:17.85em;padding:.6em .75em;background:#fff;visibility:hidden}
 .mp.ok{visibility:visible}
 .spread .mp:first-child{border-left:1px solid var(--sky1);border-radius:0 .5em .5em 0}
 .spread .mp:last-child{border-radius:.5em 0 0 .5em}
 .page .mp{border-radius:.4em}
-.big .mp{transition:transform .7s ease;padding:.3em .75em}
+.zoom .mp{transition:transform .7s ease;padding:.3em .75em}
+.drag .mp{transition:none}
 .ln{position:relative;display:flex;align-items:center;justify-content:space-between;height:1.66em;height:calc(var(--lh)*1em);line-height:1;white-space:nowrap}
 .ln.mid,.open .ln,.head,.bism{justify-content:center}
 .open{display:flex;flex-direction:column;justify-content:center;height:26.1em}
 .text span{flex:none;transition:color .25s}
 .text span.now{color:var(--blue)}
 .head{margin:0;border:.06em solid var(--sky3);border-radius:.45em;background:var(--mist);height:calc(var(--lh)*1em - .2em);margin-bottom:.2em}
-.head span{font-size:.92em;line-height:1.1}
-.bism span{font-size:.92em}
+.head span{font-size:.92em;font-size:var(--head);line-height:1.1}
+.bism span{margin:0 .1em}
 .hl i{position:absolute;background:var(--sky1);border-radius:.35em}
 .stage[data-err]:after{content:"تعذّر تحميل خط المصحف، جاري المحاولة…";position:absolute;font-size:20px}
 .flip{position:fixed;top:50%;width:52px;height:76px;margin-top:-20px;border:0;border-radius:16px;background:rgba(255,255,255,.9);color:var(--blue7);display:flex;align-items:center;justify-content:center;transition:opacity .3s}

@@ -7,8 +7,13 @@
 
   // ——— العرض ———
   function autoMode() { return $('stage').clientWidth > $('stage').clientHeight * 1.12 ? 'spread' : 'page'; }
-  var wantBig = false; try { wantBig = localStorage.getItem('quranBig') === '1'; } catch (e) {}
-  function applyMode() { Mushaf.mode(wantBig ? 'big' : autoMode()); Mushaf.render(); $('bigBtn').textContent = wantBig ? 'صفحة كاملة' : 'خط كبير'; }
+  var SIZES = [0, 20, 40, 60, 80, 100], zoom = 0; try { zoom = +localStorage.getItem('quranZoom') || 0; if (SIZES.indexOf(zoom) < 0) zoom = 0; } catch (e) {}
+  function applyMode() {
+    Mushaf.mode(autoMode()); Mushaf.zoom(zoom); $('size').hidden = !Mushaf.canZoom(); Mushaf.render();
+    $('sizeNow').textContent = zoom ? 'الخط +' + zoom + '%' : 'حجم الخط';
+    $('smaller').setAttribute('aria-disabled', zoom === 0); $('bigger').setAttribute('aria-disabled', zoom === 100);
+  }
+  function resize(d) { zoom = SIZES[Math.max(0, Math.min(5, SIZES.indexOf(zoom) + d))]; try { localStorage.setItem('quranZoom', zoom); } catch (e) {} applyMode(); }
   function head() {
     var s = Mushaf.state(), sr = s.pos && s.pages.indexOf(Mushaf.pageOf(s.pos.s, s.pos.a, s.pos.w)) >= 0 ? s.pos.s : QURAN.starts[s.page - 1][0];
     $('sura').textContent = 'سورة ' + QURAN.names[sr - 1];
@@ -28,7 +33,7 @@
   // ——— النوافذ ———
   var pop = null;
   function open(html, name) { $('card').innerHTML = html; $('veil').hidden = false; pop = name; var f = $('card').querySelector('[data-first]') || $('card').querySelector('button'); if (f) f.focus(); }
-  function shut() { $('veil').hidden = true; pop = null; $('micBtn').focus(); }
+  function shut() { $('veil').hidden = true; pop = null; if (document.activeElement) document.activeElement.blur(); }
   function on(sel, fn) { var e = $('card').querySelector(sel); if (e) e.onclick = fn; }
   var CLOSE = '<button type="button" class="btn" data-x>تصفّح المصحف فقط</button>';
   function start() {
@@ -158,18 +163,29 @@
 
   // ——— التحكم ———
   $('next').onclick = function () { Mushaf.turn(1); save(); }; $('prev').onclick = function () { Mushaf.turn(-1); save(); };
-  $('bigBtn').onclick = function () { wantBig = !wantBig; try { localStorage.setItem('quranBig', wantBig ? '1' : '0'); } catch (e) {} applyMode(); };
+  $('bigger').onclick = function () { resize(1); }; $('smaller').onclick = function () { resize(-1); };
   $('goBtn').onclick = suras;
   $('micBtn').onclick = function () { if (session) stop(); else if (role === 'tv') tv(); else start(); };
   document.addEventListener('keydown', function (e) {
     var k = e.key || '', c = e.keyCode;
     if (pop) { if (k === 'Escape' || c === 10009 || c === 461) { if (pop !== 'load' && pop !== 'remote' && pop !== 'intro') { e.preventDefault(); shut(); } return; }
       if (/^Arrow/.test(k) && e.target.tagName !== 'INPUT') { var b = Array.prototype.slice.call($('card').querySelectorAll('button')), i = b.indexOf(document.activeElement), step = k === 'ArrowDown' || k === 'ArrowLeft' ? 1 : -1; if (b.length) { b[(i + step + b.length) % b.length].focus(); e.preventDefault(); } } return; }
-    if (k === 'ArrowLeft') { $('next').onclick(); e.preventDefault(); } else if (k === 'ArrowRight') { $('prev').onclick(); e.preventDefault(); }
-    else if (k === 'ArrowDown' || k === 'ArrowUp') { var dn = k === 'ArrowDown'; if (!Mushaf.scroll(dn ? 1 : -1)) { var n = [$('bigBtn'), $('goBtn'), $('micBtn')], j = n.indexOf(document.activeElement); n[(j + (dn ? 1 : -1) + 3) % 3].focus(); } e.preventDefault(); }
+    // بالريموت: السهم فوق يوصل للأزرار، وتحت يرجع للصفحة
+    if (k === '+' || k === '=') return resize(1);
+    if (k === '-') return resize(-1);
+    if (!/^Arrow/.test(k)) { if (k === 'Enter' && document.activeElement === document.body) { $('bigger').offsetParent ? $('bigger').focus() : $('micBtn').focus(); e.preventDefault(); } return; }
+    e.preventDefault();
+    var nav = [$('smaller'), $('bigger'), $('goBtn'), $('micBtn')].filter(function (b) { return b.offsetParent; }), at = nav.indexOf(document.activeElement);
+    if (at >= 0) { if (k === 'ArrowDown') nav[at].blur(); else if (k !== 'ArrowUp') nav[(at + (k === 'ArrowLeft' ? 1 : -1) + nav.length) % nav.length].focus(); return; }
+    if (k === 'ArrowLeft') $('next').onclick(); else if (k === 'ArrowRight') $('prev').onclick();
+    else if (k === 'ArrowUp') { if (!Mushaf.scroll(-1)) nav[0].focus(); }
+    else if (!Mushaf.scroll(1)) { if (Mushaf.zoomed()) $('next').onclick(); else nav[0].focus(); }
   });
-  var x0 = null; $('stage').addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-  $('stage').addEventListener('touchend', function (e) { if (x0 === null) return; var d = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 60) { Mushaf.turn(d > 0 ? 1 : -1); save(); } });
+  var st = $('stage'), x0 = null, y0 = 0, yl = 0;
+  st.addEventListener('wheel', function (e) { Mushaf.pan(e.deltaY); }, { passive: true });
+  st.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = yl = e.touches[0].clientY; st.classList.add('drag'); }, { passive: true });
+  st.addEventListener('touchmove', function (e) { var t = e.touches[0].clientY; Mushaf.pan(yl - t); yl = t; }, { passive: true });
+  st.addEventListener('touchend', function (e) { st.classList.remove('drag'); if (x0 === null) return; var t = e.changedTouches[0], d = t.clientX - x0; x0 = null; if (Math.abs(d) > 60 && Math.abs(d) > Math.abs(t.clientY - y0) * 1.5) { Mushaf.turn(d > 0 ? 1 : -1); save(); } });
   var idleT; function idle() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function () { document.body.classList.add('idle'); }, 4000); }
   ['mousemove', 'keydown', 'touchstart', 'click'].forEach(function (n) { addEventListener(n, idle, { passive: true }); });
   addEventListener('resize', applyMode);

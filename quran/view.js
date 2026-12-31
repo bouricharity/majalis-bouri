@@ -1,7 +1,7 @@
 /* عرض صفحات المصحف وتظليل الآية. مكتوب بصيغة تناسب متصفحات التلفاز القديمة */
 var Mushaf = (function () {
   var FONT = window.QURAN_FONTS || 'https://cdn.jsdelivr.net/npm/quran-qcf4@1.1.0/fonts-woff2/', EM = 16.35, JUZ = [1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582];
-  var stage, mode = 'page', page = 1, pos = null, cache = {}, loaded = {}, onChange = function () {}, shown = [];
+  var stage, mode = 'page', zoom = 0, big = false, cols = 1, y = 0, page = 1, pos = null, cache = {}, loaded = {}, onChange = function () {}, shown = [];
   // جدول: أي صفحة تبدأ منها كل كلمة
   function pageOf(s, a, w) {
     var lo = 0, hi = 603, S = QURAN.starts;
@@ -39,7 +39,10 @@ var Mushaf = (function () {
     L.forEach(function (l) {
       var d = document.createElement('div'); d.className = 'ln ' + l.t;
       if (l.t === 'head') { var h = document.createElement('span'); h.style.fontFamily = 'QS'; h.textContent = String.fromCharCode(0xF100 + l.s - 1); d.setAttribute('aria-label', 'سورة ' + QURAN.names[l.s - 1]); d.appendChild(h); }
-      else if (l.t === 'bism') { var b = document.createElement('span'); b.style.fontFamily = 'Q1'; b.textContent = l.c; d.appendChild(b); }
+      else if (l.t === 'bism') { // كلمات البسملة من أول الفاتحة. رمز البسملة الجاهز في الخط قطعة وحدة طويلة، وويندوز يشوّهها إذا كبرت
+        d.setAttribute('aria-label', 'بسم الله الرحمن الرحيم');
+        QURAN.pages[0].split('|')[1].slice(0, 4).split('').forEach(function (c) { var b = document.createElement('span'); b.style.fontFamily = 'Q1'; b.textContent = c; d.appendChild(b); });
+      }
       else l.g.forEach(function (g) {
         var x = document.createElement('span'); x.textContent = g.c; x.style.fontFamily = 'Q' + F; d.appendChild(x);
         if (g.k) (words[g.k] = words[g.k] || []).push({ el: x, w: g.w, ln: d });
@@ -52,12 +55,20 @@ var Mushaf = (function () {
     var keys = Object.keys(cache); if (keys.length > 12) keys.forEach(function (k) { if (Math.abs(k - p) > 4 && !cache[k].el.parentNode) delete cache[k]; });
     return o;
   }
-  function pagesFor(p) { return mode === 'spread' ? (p % 2 ? [p, p + 1] : [p - 1, p]) : [p]; }
+  function pagesFor(p) { return cols > 1 ? (p % 2 ? [p, p + 1] : [p - 1, p]) : [p]; }
+  // الحجم: 0 صفحة كاملة، و100 أكبر حجم يملأ عرض الشاشة
+  function ems() { var W = stage.clientWidth, H = stage.clientHeight, n = mode === 'spread' ? 2 : 1, w = EM + 1.5, min = Math.min(W * .985 / n / w, H * .985 / (15 * 1.66 + 1.2)); return { min: min, max: Math.max(min, W * .985 / w), w: w, W: W }; }
+  function canZoom() { var e = ems(); return e.max > e.min * 1.25; }
   function size() {
-    var W = stage.clientWidth, H = stage.clientHeight, n = mode === 'spread' ? 2 : 1, lh = mode === 'big' ? 1.8 : 1.66, pad = 1.5, em;
-    if (mode === 'big') em = Math.min(W * .97 / (EM + pad), H / (lh * 3.2)); else em = Math.min(W * .985 / n / (EM + pad), H * .985 / (15 * lh + 1.2));
-    stage.style.fontSize = em + 'px'; stage.style.setProperty('--lh', lh);
+    var e = ems(), z = canZoom() ? zoom : 0, em = e.min + (e.max - e.min) * z / 100;
+    big = z > 0; cols = mode === 'spread' && 2 * e.w * em <= e.W ? 2 : 1;
+    stage.className = 'stage ' + (cols > 1 ? 'spread' : 'page') + (big ? ' zoom' : '');
+    stage.style.fontSize = em + 'px'; stage.style.setProperty('--lh', big ? 1.75 : 1.66);
+    // ويندوز يشوّه الحرف إذا زاد عرضه عن 512 بكسل، واسم السورة عريض
+    stage.style.setProperty('--head', Math.min(em * .92, 130 / (window.devicePixelRatio || 1)) + 'px');
   }
+  function maxY() { return shown.length ? Math.max(0, shown[0].el.offsetHeight - stage.clientHeight) : 0; }
+  function setY(n) { y = big ? Math.max(0, Math.min(maxY(), n)) : 0; shown.forEach(function (o) { o.el.style.transform = big ? 'translateY(' + -y + 'px)' : ''; }); }
   function fit(o) { // يوزع الكلمات على عرض السطر، ويصغّر السطر الطويل شعرة
     var ls = o.el.querySelectorAll('.text');
     for (var i = 0; i < ls.length; i++) {
@@ -70,9 +81,9 @@ var Mushaf = (function () {
   function render() {
     if (!stage) return;
     size();
-    var want = pagesFor(page).filter(function (p) { return p <= 604; }), key = mode + want.join();
+    var want = pagesFor(page).filter(function (p) { return p <= 604; }), key = cols + '-' + zoom + '-' + want.join();
     if (stage.getAttribute('data-k') !== key) {
-      stage.setAttribute('data-k', key); stage.innerHTML = ''; shown = want.map(build);
+      stage.setAttribute('data-k', key); stage.innerHTML = ''; shown = want.map(build); setY(0);
       shown.forEach(function (o) { stage.appendChild(o.el); });
     }
     shown.forEach(function (o) { o.ready.then(function () { if (o.el.parentNode) { fit(o); mark(); } }).catch(function () { stage.setAttribute('data-err', '1'); setTimeout(function () { stage.removeAttribute('data-k'); render(); }, 4000); }); });
@@ -95,18 +106,14 @@ var Mushaf = (function () {
       rows.forEach(function (r) { var d = document.createElement('i'); d.style.cssText = 'left:' + (r.l - box.left) + 'px;width:' + (r.r - r.l) + 'px;top:' + (r.t.top - box.top) + 'px;height:' + r.t.height + 'px'; o.hl.appendChild(d); });
       if (!target) target = rows[0].ln;
     });
-    if (mode === 'big') {
-      var el = shown[0].el, y = 0, H = stage.clientHeight, full = el.offsetHeight;
-      if (target) y = target.offsetTop - H * .3;
-      if (target || !el.style.transform) el.style.transform = 'translateY(' + -Math.max(0, Math.min(y, full - H)) + 'px)';
-    } else shown.forEach(function (o) { o.el.style.transform = ''; });
+    if (target) setY(target.offsetTop - stage.clientHeight * .3); else setY(y);
   }
   return {
     init: function (el, cb) { stage = el; onChange = cb || onChange; },
-    mode: function (m) { if (m && m !== mode) { mode = m; stage.className = 'stage ' + m; stage.removeAttribute('data-k'); render(); } return mode; },
+    mode: function (m) { mode = m; }, zoom: function (z) { if (z !== undefined) zoom = z; return zoom; }, canZoom: canZoom,
     go: function (p) { page = Math.max(1, Math.min(604, p)); render(); },
-    turn: function (d) { var n = mode === 'spread' ? 2 : 1; this.go(page + d * n); },
-    scroll: function (d) { if (mode !== 'big') return false; var el = shown[0].el, H = stage.clientHeight, y = -(parseFloat((/-?[\d.]+/.exec(el.style.transform) || [0])[0])) , max = Math.max(0, el.offsetHeight - H), n = Math.max(0, Math.min(max, y + d * H * .6)); if (Math.abs(n - y) < 4) return false; el.style.transform = 'translateY(' + -n + 'px)'; return true; },
+    turn: function (d) { this.go(page + d * cols); },
+    scroll: function (d) { var o = y; setY(y + d * stage.clientHeight * .6); return Math.abs(y - o) > 3; }, pan: function (dy) { setY(y + dy); }, zoomed: function () { return big; },
     at: function (s, a, w) { if (!valid(s, a, w)) return false; pos = { s: s, a: a, w: w || 0 }; var p = pageOf(s, a, w); if (pagesFor(page).indexOf(p) < 0) { page = p; render(); } else { page = p; mark(); onChange(); } return true; },
     clear: function () { pos = null; mark(); }, render: render, pageOf: pageOf, valid: valid, juz: juz,
     state: function () { return { page: page, pos: pos, mode: mode, pages: pagesFor(page) }; }
