@@ -15,7 +15,7 @@ const VMap = (() => {
   // s = بكسل لكل متر
   const fit = (b, w, h, max = 3) => ({ x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, s: Math.min(w / (b[2] - b[0]), h / (b[3] - b[1]), max) });
   const roadView = (road, w, h) => {
-    const b = box(road), v = fit([b[0] - 45, b[1] - 45, b[2] + 45, b[3] + 45], w, h, Math.min(w, h) / 330);
+    const b = box(road), v = fit([b[0] - 45, b[1] - 45, b[2] + 45, b[3] + 45], w, h, Math.min(w, h) / 260);
     return v;
   };
   const point = at => at && [(at[1] - MAP.geo[1]) * MAP.geo[3], (MAP.geo[0] - at[0]) * MAP.geo[2]];

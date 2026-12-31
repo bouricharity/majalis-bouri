@@ -20,12 +20,13 @@ const items = MAJALIS.map(m => {
     nums: spots.flatMap(s => [s.house, s.road, s.block]).map(norm),
     tels: (m.phones || []).map(p => p.tel) };
 });
-const state = { q: '', block: '', night: '' };
+const state = { q: '', block: '', night: '', road: '' };
 
 // 0 لا يطابق، 2 رقم مطابق تماماً، 1 مطابقة عادية
 function score(it) {
   const { m } = it;
   if (state.block && m.block !== state.block) return 0;
+  if (state.road && m.road !== state.road) return 0;
   if (state.night && !m.nights.includes(state.night)) return 0;
   const words = norm(state.q).split(/\s+/).map(tight).filter(Boolean);
   if (!words.length) return 1;
@@ -72,27 +73,58 @@ function draw() {
   $('count').textContent = n === 0 ? '' : n === 1 ? 'مجلس واحد' : n === 2 ? 'مجلسان' : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'مجالس' : 'مجلساً'}`;
   if (n && state.night) $('count').textContent += `، ليلتها الرسمية ليلة ${state.night}. أغلب المجالس الأخرى مفتوحة طوال الشهر.`;
   $('empty').hidden = n > 0;
+  street();
   $('clear').hidden = !state.q;
   for (const b of $('blocks').children) b.setAttribute('aria-pressed', b.dataset.v === state.block);
   for (const b of $('nights').children) b.setAttribute('aria-pressed', b.dataset.v === state.night);
 }
 
 // ترتيب الليالي يبدأ من ليلة السبت مثل أسبوع القرية
+const roadName = r => VMap.has(r) ? VMap.title(r) : /^\d+$/.test(r) ? 'طريق ' + r : r;
+function fillRoads() {
+  const rs = [...new Set(MAJALIS.filter(m => !state.block || m.block === state.block).map(m => m.road))].sort((a, b) => (+a || 1e5) - (+b || 1e5));
+  if (!rs.includes(state.road)) state.road = '';
+  $('road').innerHTML = '<option value="">كل الطرق</option>' + rs.map(r => `<option value="${esc(r)}">${esc(roadName(r))}</option>`).join('');
+  $('road').value = state.road;
+}
+// خريطة مصغّرة فوق القائمة للطريق المختار، أو المكتوب رقمه في البحث
+let shown = '';
+function street() {
+  const typed = norm(state.q).trim(), r = state.road || (MAJALIS.some(m => m.road === typed) ? typed : '');
+  const on = r && VMap.has(r);
+  $('road').classList.toggle('on', !!state.road);
+  $('street').hidden = !on;
+  if (!on) { shown = ''; return; }
+  if (shown === r) return;
+  shown = r;
+  $('streetName').textContent = VMap.title(r);
+  $('streetMap').href = 'map.html#r' + r;
+  $('streetMap').setAttribute('aria-label', `افتح ${VMap.title(r)} في خريطة القرية`);
+  paintStreet(); VMap.ready().then(paintStreet);
+}
+function paintStreet() {
+  const c = $('streetMap').firstElementChild;
+  if (shown) VMap.paint(c, VMap.roadView(shown, c.clientWidth, c.clientHeight), { road: shown, pins: MAJALIS.filter(m => m.road === shown && m.at).map(m => m.at) });
+}
+addEventListener('resize', paintStreet);
+
 const blocks = [...new Set(MAJALIS.map(m => m.block))].sort();
 const nights = ['السبت', ...DAYS.slice(0, 6)].filter(d => MAJALIS.some(m => m.nights.includes(d)));
 $('blocks').innerHTML = `<button type="button" data-v="">الكل</button>` + blocks.map(b => `<button type="button" data-v="${esc(b)}" aria-label="مجمع ${esc(b)}">${esc(b)}</button>`).join('');
 $('nights').innerHTML = `<button type="button" data-v="">كل الليالي</button>` + nights.map(d => `<button type="button" data-v="${d}">ليلة ${d}${d === tonight() ? ' <small>الليلة</small>' : ''}</button>`).join('');
 
 function toList() {
-  const y = $('tools').offsetTop;
-  if (scrollY > y) scrollTo({ top: y, behavior: 'auto' });
+  const y = document.querySelector('.hero').offsetHeight; // الشريط لاصق، فموقعه الأصلي تحت الترويسة
+  if (scrollY > y) scrollTo({ top: y, behavior: 'instant' });
 }
-$('blocks').onclick = e => { const b = e.target.closest('button'); if (b) { state.block = b.dataset.v; draw(); toList(); } };
+$('blocks').onclick = e => { const b = e.target.closest('button'); if (b) { state.block = b.dataset.v; fillRoads(); draw(); toList(); } };
 $('nights').onclick = e => { const b = e.target.closest('button'); if (b) { state.night = b.dataset.v; draw(); } };
 $('q').oninput = () => { state.q = $('q').value; draw(); toList(); };
 $('q').onkeydown = e => { if (e.key === 'Enter') $('q').blur(); };
 $('clear').onclick = () => { $('q').value = state.q = ''; draw(); $('q').focus(); };
-$('reset').onclick = () => { $('q').value = state.q = state.block = state.night = ''; draw(); };
+$('reset').onclick = () => { $('q').value = state.q = state.block = state.night = state.road = ''; fillRoads(); draw(); };
+$('road').onchange = () => { state.road = $('road').value; draw(); toList(); };
+$('streetClear').onclick = () => { if (!state.road) $('q').value = state.q = ''; state.road = $('road').value = ''; draw(); };
 
 const nice = t => t.length === 8 ? t.slice(0, 4) + ' ' + t.slice(4) : t;
 const map = s => s.map ? `<a class="act alt" href="${esc(s.map)}" target="_blank" rel="noopener">${ic.pin}الموقع على الخريطة</a>` : '';
@@ -203,6 +235,7 @@ function mini(m) {
   go(); VMap.ready().then(() => { if (c.isConnected) go(); });
 }
 function norm2(s) { return s.replace(/\s+/g, ' ').trim(); }
+fillRoads();
 draw();
 route();
 }

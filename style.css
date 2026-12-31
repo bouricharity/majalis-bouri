@@ -170,7 +170,18 @@ fieldset{border:0;margin:0;padding:0}
 .feed iframe{display:block;width:100%;height:calc(160px + 66.7cqw);border:0}
 
 /* الخريطة */
-.hero .tomap{margin-top:18px}
+.acts2{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.acts2 .alt{background:var(--white)}
+.find{display:flex;gap:8px}
+.find .search{flex:1}
+.find select{flex:none;width:138px;height:52px;padding:4px 10px 0;border:2px solid var(--sky-3);border-radius:99px;background:var(--white);color:var(--ink);font:inherit}
+.find select.on{background:var(--blue-7);border-color:var(--blue-7);color:var(--white);font-weight:800}
+.street{margin-top:14px;background:var(--white);border-radius:20px;overflow:hidden}
+.street .mini{margin:0;border:0;border-radius:0}
+.street .mini canvas{height:clamp(200px,30vw,300px)}
+.street div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px}
+.street h2{font-size:22px;font-weight:800;padding-top:4px}
+.street button{min-height:44px;padding:4px 16px 0;border:0;border-radius:99px;background:var(--sky-1);color:var(--ink)}
 .mini{position:relative;display:block;margin-top:8px;border-radius:14px;overflow:hidden;border:1px solid var(--sky-1)}
 .mini canvas{display:block;width:100%;height:230px}
 .mini span,.osm{position:absolute;inset-inline-end:8px;bottom:8px;padding:3px 9px 1px;border-radius:99px;background:rgb(255 255 255/.88);color:var(--muted);font-size:13px;line-height:1.4;text-decoration:none}
@@ -205,3 +216,4 @@ fieldset{border:0;margin:0;padding:0}
   .mapbox canvas{height:100%}
   .side{overflow-y:auto;padding:24px}
 }
+main{overflow-anchor:none}
