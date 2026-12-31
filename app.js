@@ -87,25 +87,41 @@ function fillRoads() {
   $('road').innerHTML = '<option value="">كل الطرق</option>' + rs.map(r => `<option value="${esc(r)}">${esc(roadName(r))}</option>`).join('');
   $('road').value = state.road;
 }
-// خريطة مصغّرة فوق القائمة للطريق المختار، أو المكتوب رقمه في البحث
-let shown = '';
+// خريطة مصغّرة فوق القائمة: للطريق المختار أو المكتوب رقمه في البحث، أو للمجمع المختار
+let shown = '', view = null;
+const blockRoads = b => new Set(MAJALIS.filter(m => m.block === b && m.road.length === 4 && VMap.has(m.road)).map(m => m.road));
 function street() {
   const typed = norm(state.q).trim(), r = state.road || (MAJALIS.some(m => m.road === typed) ? typed : '');
-  const on = r && VMap.has(r);
+  const key = r && VMap.has(r) ? 'r' + r : !r && state.block && blockRoads(state.block).size ? 'b' + state.block : '';
   $('road').classList.toggle('on', !!state.road);
-  $('street').hidden = !on;
-  if (!on) { shown = ''; return; }
-  if (shown === r) return;
-  shown = r;
-  $('streetName').textContent = VMap.title(r);
-  $('streetMap').href = 'map.html#r' + r;
-  $('streetMap').setAttribute('aria-label', `افتح ${VMap.title(r)} في خريطة القرية`);
+  $('street').hidden = !key;
+  if (key === shown) return;
+  shown = key;
+  if (!key) return;
+  const one = key[0] === 'r', name = one ? VMap.title(r) : 'مجمع ' + state.block;
+  $('streetName').textContent = name;
+  $('streetTip').hidden = one;
+  $('streetClear').textContent = one ? 'كل الطرق' : 'كل المجمعات';
+  $('street').classList.toggle('area', !one);
+  $('streetMap').href = 'map.html' + (one ? '#' + key : '');
+  $('streetMap').setAttribute('aria-label', `افتح ${name} في خريطة القرية`);
   paintStreet(); VMap.ready().then(paintStreet);
 }
 function paintStreet() {
-  const c = $('streetMap').firstElementChild;
-  if (shown) VMap.paint(c, VMap.roadView(shown, c.clientWidth, c.clientHeight), { road: shown, pins: MAJALIS.filter(m => m.road === shown && m.at).map(m => m.at) });
+  if (!shown) return;
+  const c = $('streetMap').firstElementChild, w = c.clientWidth, h = c.clientHeight, k = shown.slice(1);
+  if (shown[0] === 'r') { view = VMap.roadView(k, w, h); VMap.paint(c, view, { road: k, pins: MAJALIS.filter(m => m.road === k && m.at).map(m => m.at) }); return; }
+  const active = blockRoads(k); let b = [1e9, 1e9, -1e9, -1e9];
+  for (const r of active) { const q = VMap.box(r, 25); b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])]; }
+  view = VMap.fit(b, w, h, 1.4); VMap.paint(c, view, { active });
 }
+$('streetMap').onclick = e => { // في خريطة المجمع: الضغط على طريق يختاره
+  if (shown[0] !== 'b' || !e.detail) return;
+  e.preventDefault();
+  const c = $('streetMap').firstElementChild, q = c.getBoundingClientRect();
+  const r = VMap.near(view.x + (e.clientX - q.left - c.clientWidth / 2) / view.s, view.y + (e.clientY - q.top - c.clientHeight / 2) / view.s, 24 / view.s, blockRoads(shown.slice(1)));
+  if (r) { state.road = $('road').value = r; draw(); toList(); }
+};
 addEventListener('resize', paintStreet);
 
 const blocks = [...new Set(MAJALIS.map(m => m.block))].sort();
@@ -124,7 +140,11 @@ $('q').onkeydown = e => { if (e.key === 'Enter') $('q').blur(); };
 $('clear').onclick = () => { $('q').value = state.q = ''; draw(); $('q').focus(); };
 $('reset').onclick = () => { $('q').value = state.q = state.block = state.night = state.road = ''; fillRoads(); draw(); };
 $('road').onchange = () => { state.road = $('road').value; draw(); toList(); };
-$('streetClear').onclick = () => { if (!state.road) $('q').value = state.q = ''; state.road = $('road').value = ''; draw(); };
+$('streetClear').onclick = () => {
+  if (shown[0] === 'b') { state.block = ''; fillRoads(); }
+  else { if (!state.road) $('q').value = state.q = ''; state.road = $('road').value = ''; }
+  draw(); toList();
+};
 
 const nice = t => t.length === 8 ? t.slice(0, 4) + ' ' + t.slice(4) : t;
 const map = s => s.map ? `<a class="act alt" href="${esc(s.map)}" target="_blank" rel="noopener">${ic.pin}الموقع على الخريطة</a>` : '';
