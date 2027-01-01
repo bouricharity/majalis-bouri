@@ -28,7 +28,7 @@ nav .size button{width:46px;margin:0;padding:0;font-size:28px;font-weight:800;li
 nav .size button[aria-disabled=true]{color:var(--sky3)}
 nav button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-right:8px;padding:5px 18px 0;border:0;border-radius:99px;background:#fff;text-decoration:none;color:var(--ink);white-space:nowrap}
 .main{background:var(--blue7)!important;color:#fff!important;font-weight:800}
-.stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;direction:rtl}
+.stage{flex:1;min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;direction:rtl}
 .stage.zoom{align-items:flex-start}
 .mp{flex:none;position:relative;width:17.85em;padding:.6em .75em;background:#fff;visibility:hidden}
 .mp.ok{visibility:visible}
@@ -47,7 +47,8 @@ nav button,.btn{display:inline-flex;align-items:center;justify-content:center;mi
 .bism span{margin:0 .1em}
 .hl i{position:absolute;background:var(--sky1);border-radius:.35em}
 .stage[data-err]:after{content:"تعذّر تحميل خط المصحف، جاري المحاولة…";position:absolute;font-size:20px}
-.flip{position:fixed;top:50%;width:52px;height:76px;margin-top:-20px;border:0;border-radius:16px;background:rgba(255,255,255,.9);color:var(--blue7);display:flex;align-items:center;justify-content:center;transition:opacity .3s}
+.desk{flex:1;min-height:0;display:flex}.book{flex:1;min-width:0;position:relative;display:flex}
+.flip{position:absolute;top:50%;width:52px;height:76px;margin-top:-38px;border:0;border-radius:16px;background:rgba(255,255,255,.9);color:var(--blue7);display:flex;align-items:center;justify-content:center;transition:opacity .3s}
 .next{left:8px}.prev{right:8px}
 .idle .flip{opacity:0}
 .idle{cursor:none}
@@ -87,6 +88,24 @@ nav button,.btn{display:inline-flex;align-items:center;justify-content:center;mi
 .maj.full img{width:136px;height:170px}
 dl{margin:0;font-size:20px}dt{color:var(--muted);font-size:16px}dd{margin:0 0 12px;font-weight:800}
 a.btn{padding-bottom:0}
+/* لوحة المجلس: كل المقاسات em، والسكربت يضبط حجم الخط حسب الشاشة */
+.side{flex:none;display:flex;flex-direction:column;overflow:hidden;padding:10px 1.1em 1em;background:#fff;text-align:center;line-height:1.4}
+.side .body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.tools{flex:none;display:flex;justify-content:space-between;margin-bottom:8px;font-size:16px;transition:opacity .3s}.idle .tools{opacity:0}
+.tools div{display:flex;align-items:center;border-radius:99px;background:var(--mist)}
+.tools button{min-width:40px;min-height:40px;padding:3px 10px 0;border:0;border-radius:99px;background:var(--mist);color:var(--blue7);font-weight:800;white-space:nowrap}
+.tools div button{padding:0;font-size:24px;line-height:1}.tools button[aria-disabled=true]{color:var(--sky3)}
+.side .face{display:flex;justify-content:center}
+.side .face img{width:7.6em;height:9.5em;border-radius:.9em;object-fit:cover;object-position:top}
+.side .two img{width:5.9em;height:7.4em;margin:0 .25em}
+.side .ttl{margin-top:.5em;color:var(--muted)}
+.side h2{margin:0;font-size:1.5em;font-weight:800;line-height:1.3;color:var(--blue7)}
+.side dl{margin:.6em 0;padding:.7em .9em .1em;border-radius:.9em;background:var(--mist);font-size:1em;text-align:right}
+.side dt{font-size:.78em}.side dd{margin:0 0 .5em;line-height:1.35}.side .note{font-weight:500}
+.scan{display:flex;align-items:center;text-align:right}
+.scan div{flex:none;width:5em;height:5em;margin-left:.8em}.scan svg{display:block;width:100%;height:100%;fill:var(--ink);stroke:none}
+.scan p{font-size:.9em}
+.side.tight .face img{width:5.6em;height:7em}
 @media(max-width:1450px) and (min-width:761px){.host{max-width:16em}.status{margin:0 10px;white-space:normal;line-height:1.25}.status i{flex:none}}
 @media(max-width:1340px){.where span{display:none}}
 @media(max-width:1000px) and (min-width:761px){.host{max-width:12em;margin-left:10px;padding-left:10px}.where b{margin-left:4px;font-size:20px}.status{font-size:14px;margin:0 6px}.size span{min-width:5em}nav button{padding:4px 12px 0}}

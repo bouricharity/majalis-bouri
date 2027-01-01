@@ -9,6 +9,7 @@
   function autoMode() { return $('stage').clientWidth > $('stage').clientHeight * 1.12 ? 'spread' : 'page'; }
   var SIZES = [0, 20, 40, 60, 80, 100], zoom = 0; try { zoom = +localStorage.getItem('quranZoom') || 0; if (SIZES.indexOf(zoom) < 0) zoom = 0; } catch (e) {}
   function applyMode() {
+    sidebar();
     Mushaf.mode(autoMode()); Mushaf.zoom(zoom); $('size').hidden = !Mushaf.canZoom(); Mushaf.render();
     $('sizeNow').textContent = zoom ? 'الخط +' + zoom + '%' : 'حجم الخط';
     $('smaller').setAttribute('aria-disabled', zoom === 0); $('bigger').setAttribute('aria-disabled', zoom === 100);
@@ -31,26 +32,48 @@
   }
 
   // ——— المجلس ———
-  var host = null;
+  var host = null, sideOff = false, SCALE = [.7, 1, 1.3], sideN = 1; try { sideN = +(localStorage.getItem('quranSideSize') || 1); if (!SCALE[sideN]) sideN = 1; sideOff = localStorage.getItem('quranSide') === '0'; } catch (e) {}
   function findHost(id) { return typeof MAJALIS === 'undefined' ? null : MAJALIS.filter(function (x) { return x.id === id; })[0] || null; }
   function when(h) {
     var n = h.nights.map(function (x) { return 'ليلة ' + x; }).join(' و');
     return h.open === 'only' ? n + ' فقط' : h.open === 'half' ? 'النصف الأول من رمضان' : (n ? n + '، و' : '') + 'مفتوح طوال الشهر';
   }
   function pics(h, all) { return h.photos.slice(0, all ? 3 : 1).map(function (p) { return '<img src="../' + esc(p) + '" alt="">'; }).join(''); }
-  function address(h) { return 'منزل ' + esc(h.house) + '، طريق ' + esc(h.road) + '، مجمع ' + esc(h.block); }
+  function address(h) { return 'منزل&nbsp;' + esc(h.house) + '، طريق&nbsp;' + esc(h.road) + '، مجمع&nbsp;' + esc(h.block); }
   function banner() { return host ? '<div class="maj">' + pics(host) + '<div><span>' + esc(host.title) + '</span><b>' + esc(host.name) + '</b><span>' + address(host) + '</span></div></div>' : ''; }
   function setHost(id) {
     var h = findHost(id); if (!h || h === host) return;
-    host = h; $('host').hidden = false; $('host').setAttribute('aria-label', 'معلومات ' + h.title + ' ' + h.name);
-    $('host').innerHTML = pics(h) + '<span><i>' + esc(h.title) + '</i><b>' + esc(h.name) + '</b></span>'; document.title = h.title + ' ' + h.name + '، متابعة التلاوة'; applyMode();
+    host = h; $('host').setAttribute('aria-label', 'معلومات ' + h.title + ' ' + h.name);
+    $('host').innerHTML = pics(h) + '<span><i>' + esc(h.title) + '</i><b>' + esc(h.name) + '</b></span>'; sideHtml(); document.title = h.title + ' ' + h.name + '، متابعة التلاوة'; applyMode();
   }
   function hostInfo() {
     var h = host;
     open('<div class="maj full">' + pics(h, true) + '<div><span>' + esc(h.title) + '</span><b id="ct">' + esc(h.name) + '</b></div></div><dl><dt>العنوان</dt><dd>' + address(h) + '</dd>' + (h.place ? '<dt>مكان الدرس</dt><dd>' + esc(h.place) + '</dd>' : '') + '<dt>الليلة الرسمية</dt><dd>' + esc(when(h)) + '</dd>' + (h.note ? '<dt>تنويه</dt><dd>' + esc(h.note) + '</dd>' : '') + '</dl><div class="row"><button type="button" class="btn main" data-x data-first>رجوع للمصحف</button><a class="btn" href="../#' + esc(h.id) + '">بطاقة المجلس في الدليل</a></div>', 'host');
     on('[data-x]', shut);
   }
-  $('host').onclick = hostInfo;
+  // اللوحة الجانبية: تاخذ المساحة الفاضية جنب الصفحتين، فما يصغر خط المصحف على شاشة التلفاز
+  function wide() { return innerWidth >= 900 && innerWidth / innerHeight >= 1.5; }
+  function row(t, v) { return '<dt>' + t + '</dt><dd>' + v + '</dd>'; }
+  function sideHtml() {
+    var h = host, q = qrcode(0, 'M'); q.addData(new URL('../#' + h.id, location.href).href); q.make();
+    $('sideBody').innerHTML = '<div class="face' + (h.photos.length > 1 ? ' two' : '') + '">' + h.photos.slice(0, 2).map(function (p) { return '<img src="../' + esc(p) + '" alt="">'; }).join('') + '</div><p class="ttl">' + esc(h.title) + '</p><h2>' + esc(h.name) + '</h2><dl>' +
+      (h.place ? row('مكان الدرس', esc(h.place)) : '') + row('العنوان', address(h)) + row('الليلة الرسمية', esc(when(h))) + (h.more || []).map(function (x) { return row('انتقال الدرس', esc(x.label) + (x.house ? '، ' + address(x) : '')); }).join('') + (h.instagram ? row('إنستغرام', '<bdi dir="ltr">@' + esc(h.instagram) + '</bdi>') : '') + (h.note ? '<dt>تنويه</dt><dd class="note">' + esc(h.note) + '</dd>' : '') +
+      '</dl><div class="scan"><div>' + q.createSvgTag({ scalable: true, margin: 0 }) + '</div><p>امسح الرمز بجوالك لصفحة المجلس وموقعه</p></div>';
+  }
+  function sidebar() {
+    var s = $('side'), can = !!host && wide(), show = can && !sideOff;
+    $('host').hidden = !host || show; s.hidden = !show;
+    if (!show) return;
+    var W = innerWidth, H = s.parentNode.clientHeight, w = Math.round(SCALE[sideN] * Math.min(W * .34, Math.max(W * .24, W - 1.35 * H - 64))), b = $('sideBody'), f = Math.min(w / 15, H / 24), min = f * .5;
+    s.style.width = w + 'px'; $('sideLess').setAttribute('aria-disabled', sideN === 0); $('sideMore').setAttribute('aria-disabled', sideN === 2); s.classList.remove('tight');
+    for (s.style.fontSize = f + 'px'; b.scrollHeight > b.clientHeight + 1 && f > min; s.style.fontSize = f + 'px') { f *= .96; if (f < w / 22) s.classList.add('tight'); }
+  }
+  function toggleSide(off) { sideOff = off; try { localStorage.setItem('quranSide', off ? '0' : '1'); } catch (e) {} applyMode(); $(off ? 'host' : 'sideBtn').focus(); }
+  $('host').onclick = function () { if (wide()) toggleSide(false); else hostInfo(); };
+  function sizeSide(d) { sideN = Math.max(0, Math.min(2, sideN + d)); try { localStorage.setItem('quranSideSize', sideN); } catch (e) {} applyMode(); }
+  $('sideLess').onclick = function () { sizeSide(-1); }; $('sideMore').onclick = function () { sizeSide(1); };
+  $('sideBtn').onclick = function () { toggleSide(true); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (host) applyMode(); });
 
   // ——— النوافذ ———
   var pop = null;
@@ -197,7 +220,7 @@
     if (k === '-') return resize(-1);
     if (!/^Arrow/.test(k)) { if (k === 'Enter' && document.activeElement === document.body) { $('bigger').offsetParent ? $('bigger').focus() : $('micBtn').focus(); e.preventDefault(); } return; }
     e.preventDefault();
-    var nav = [$('smaller'), $('bigger'), $('goBtn'), $('micBtn'), $('host')].filter(function (b) { return b.offsetParent; }), at = nav.indexOf(document.activeElement);
+    var nav = [$('smaller'), $('bigger'), $('goBtn'), $('micBtn'), $('host'), $('sideBtn'), $('sideLess'), $('sideMore')].filter(function (b) { return b.offsetParent; }), at = nav.indexOf(document.activeElement);
     if (at >= 0) { if (k === 'ArrowDown') nav[at].blur(); else if (k !== 'ArrowUp') nav[(at + (k === 'ArrowLeft' ? 1 : -1) + nav.length) % nav.length].focus(); return; }
     if (k === 'ArrowLeft') $('next').onclick(); else if (k === 'ArrowRight') $('prev').onclick();
     else if (k === 'ArrowUp') { if (!Mushaf.scroll(-1)) nav[0].focus(); }
